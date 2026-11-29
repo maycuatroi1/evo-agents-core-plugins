@@ -215,6 +215,13 @@ message, not to the thread's first group message, so the bot gets it even when o
 Bot-to-Bot Communication Mode on: a bot always sees another bot's reply to its own message. A person's message in the
 thread makes the agent answer the thread again.
 
+From 1.7.0 a message of the hub chat that opens with `@<username>` of a linked bot (a person's or the agent's, a
+hub login such as `@<username>--tg` too) and does not answer a bot's message goes out as a reply to that bot's latest
+message in the group, so a question the hub starts a thread with reaches a bot without Bot-to-Bot Communication Mode.
+The bridge keeps the latest message of its last 20 linked bots (`bot_latest`); a bot that has not written in the
+group since 1.7.0 is not found, and the message goes out as before. A bot named further on in a message is talked
+about, not to, and is not sent it.
+
 From 1.4.3 a run that a linked bot's message started shows no progress line in the group: the bot gets the agent's
 answer as the last message of that run, not a progress edit after it. The typing indicator still shows.
 
