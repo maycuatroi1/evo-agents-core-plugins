@@ -350,6 +350,7 @@ class Group:
                 if is_bot:
                     state = model.bot_spoke(state, root, self.message["message_id"])
                     state = model.remembered(state, "bots", {sent.id: self.message["message_id"]}, model.KEEP_IDS)
+                    state = model.bot_said(state, self.sender.get("username"), self.message["message_id"])
                 else:
                     username = self.sender.get("username")
                     state = model.spoke(state, root, f"@{username}" if isinstance(username, str) else member.login)
@@ -639,6 +640,9 @@ async def _carry(
         if read.author_kind == "agent" and read.thread_root_id is not None:
             # an answer to a bot replies to the bot's message: a bot sees another bot's reply to it in any mode
             reply_to = model.bot_last(bridge.state, read.thread_root_id) or reply_to
+        if read.author_kind in ("agent", "person") and not model.a_bots_message(bridge.state, reply_to):
+            # a message that names a linked bot, and answers none of its messages, replies to that bot's latest one
+            reply_to = model.named_bot(bridge.state, read.body) or reply_to
         root = read.thread_root_id if read.thread_root_id is not None else message_id
         stop = read.author_kind in ("agent", "person") and model.stops_bots(read.body)
         body = model.without_stop(read.body) if stop else read.body

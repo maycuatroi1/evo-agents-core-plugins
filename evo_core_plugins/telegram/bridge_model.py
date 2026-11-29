@@ -55,6 +55,7 @@ MAX_SET_BOT_TURNS = 1000  # the largest bound ``/botturns <n>`` sets; ``/botturn
 NO_BOUND = 0  # what the state keeps for a group that turned the bound off
 KEEP_THREADS = 100  # the group's messages whose thread of the hub the bridge remembers
 KEEP_CHAINS = 30  # the threads whose turns of bots it remembers
+KEEP_BOTS = 20  # the linked bots whose latest group message it remembers
 KEEP_NOTICES = 20  # the bridge's own notices on the turns of bots, whose replies by bots it does not hear
 # a line of a hub message that stops the bots of its thread: ``/stopbots`` alone, maybe as code or bold
 STOP_LINE = re.compile(r"^[ \t]*[`*_]*/stopbots(?:@[A-Za-z0-9_]{1,64})?[`*_]*[ \t]*$", re.IGNORECASE | re.MULTILINE)
@@ -110,6 +111,7 @@ _LINK = re.compile(r"\[([^\]\n]+)\]\((https?://[^\s)]+)\)")
 _HEADING = re.compile(r"^#{1,6}\s+(.+)$", re.MULTILINE)
 _BULLET = re.compile(r"^(\s*)[-*]\s+", re.MULTILINE)
 _USERNAME = re.compile(r"(?<![\w@./-])@([A-Za-z0-9_]{1,64})")  # what a mention in a Telegram message looks like
+_ADDRESSED = re.compile(r"\s*@([A-Za-z0-9_]{1,64})")  # a message that opens with a mention is addressed to it
 
 
 # Out to the group
@@ -410,6 +412,28 @@ def bot_last(state: Mapping, root: int | None) -> int | None:
     """The group's message of the bot that spoke last in thread ``root`` since a person did, or None."""
     found = (state.get("bot_last") or {}).get(str(root)) if root is not None else None
     return found if isinstance(found, int) and not isinstance(found, bool) else None
+
+
+def bot_said(state: Mapping, username: object, group_message_id: int) -> dict:
+    """``state`` with the group's message ``group_message_id`` the latest of the linked bot ``@username``: a message of
+    the hub that names that bot replies to it (``named_bot``)."""
+    if not isinstance(username, str) or not username:
+        return dict(state)
+    return remembered(state, "bot_latest", {username.lower(): group_message_id}, KEEP_BOTS)
+
+
+def a_bots_message(state: Mapping, group_message_id: int | None) -> bool:
+    """Whether the group's message ``group_message_id`` is one a linked bot sent that came in."""
+    return group_message_id is not None and group_message_id in (state.get("bots") or {}).values()
+
+
+def named_bot(state: Mapping, body: str) -> int | None:
+    """The latest group message of the linked bot ``body`` opens with as ``@<username>``, or None: a bot sees another
+    bot's reply to its own message in any mode, so the hub's message addressed to it gets to it. A bot named further
+    on is talked about, not to, and is not sent the message."""
+    found = _ADDRESSED.match(body)
+    latest = (state.get("bot_latest") or {}).get(found[1].lower()) if found else None
+    return latest if isinstance(latest, int) and not isinstance(latest, bool) else None
 
 
 def ended(state: Mapping, root: int) -> dict:

@@ -769,6 +769,44 @@ def test_a_bots_reply_to_a_hub_message_that_went_out_is_a_turn_of_its_thread(bri
     assert answer["thread_root_id"] == asked["id"], answer
 
 
+def test_a_hub_message_that_names_a_linked_bot_replies_to_the_bots_latest_message(bridged):
+    client, fake, headers = bridged.client, bridged.fake, bridged.headers
+    chat = peer_linked(bridged)
+    assert in_group(client, "the nightly report is out", PEER_BOT)[0] == "bridged_in"
+    outcome, latest = in_group(client, "and the weekly one", PEER_BOT)
+    assert outcome == "bridged_in"
+    # A person of the hub names the bot in a new thread: it goes out as a reply to the bot's latest message.
+    asked = sent(client, headers["owner"], chat["id"], "@peer_bot when is the release?")
+    deliver_events(client)
+    (out,) = [payload for payload in to_group(fake) if "when is the release" in payload.get("text", "")]
+    assert out["reply_parameters"]["message_id"] == latest, out
+    # The bot's answer to it is a turn of that message's thread on the hub.
+    outcome, friday = in_group(client, "on Friday", PEER_BOT, reply_to=out["message_id"])
+    assert outcome == "bridged_in"
+    answer = came_in(bridged, chat)[-1]
+    assert answer["thread_root_id"] == asked["id"], answer
+    # The agent that names the bot in a thread the bot never spoke in replies to the bot's latest message too.
+    other = sent(client, headers["owner"], chat["id"], "who can tell us the date?")
+    deliver_events(client)
+    agent_answers(bridged, chat, other["id"], "@peer_bot do you know the date?")
+    (relayed,) = [payload for payload in to_group(fake) if "do you know the date" in payload.get("text", "")]
+    assert relayed["reply_parameters"]["message_id"] == friday, relayed
+    # A message that names no linked bot keeps its target: none for one that starts a thread.
+    sent(client, headers["owner"], chat["id"], "@someone_else hello")
+    deliver_events(client)
+    (plain,) = [payload for payload in to_group(fake) if "hello" in payload.get("text", "")]
+    assert "reply_parameters" not in plain or plain["reply_parameters"] is None, plain
+    state = bridge_model.bot_said({}, "Peer_Bot", 501)
+    assert bridge_model.named_bot(state, "@peer_bot when?") == 501
+    assert bridge_model.named_bot(state, " @peer_bot--tg when?") == 501  # a hub login of the bot names it too
+    assert bridge_model.named_bot(state, "I am asking @peer_bot") is None  # talked about, not to
+    assert bridge_model.named_bot(state, "@other_bot when?") is None
+    assert bridge_model.named_bot(bridge_model.bot_said({}, None, 501), "@peer_bot when?") is None
+    assert bridge_model.a_bots_message({"bots": {"9": 501}}, 501)
+    assert not bridge_model.a_bots_message({"bots": {"9": 501}}, 502)
+    assert not bridge_model.a_bots_message({}, None)
+
+
 def test_the_turns_of_a_thread_as_the_model_keeps_them():
     state = bridge_model.threaded({}, 501, 10)
     assert bridge_model.thread_of(state, 501) == 10 and bridge_model.thread_of(state, 502) is None

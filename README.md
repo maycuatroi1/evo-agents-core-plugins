@@ -90,9 +90,15 @@ versions.
 | 2.9.3 | 1.8 | the same |
 | 2.10.0 | 1.8 | the same |
 | 2.11.0 | 1.8 | the same |
+| 2.12.0 | 1.8 | the same |
 
 ### Releases
 
+- **2.12.0**: telegram 1.7.0 gets a hub message addressed to a linked bot to that bot in any mode. A message of the
+  hub chat, a person's or the agent's, that opens with `@<username>` of a linked bot and answers none of a bot's
+  messages goes out as a reply to that bot's latest message in the group: a bot without Bot-to-Bot Communication Mode
+  sees only the bot messages that reply to its own, so a question the hub opened a thread with never reached it. Its
+  reply comes into the hub message's thread as before. A bot named further on in a message is not sent it.
 - **2.11.0**: telegram 1.6.0 stops the bots of a bridged group at once. `/stopbots` ends the chain of every thread,
   from an admin of the group, a person linked to the hub or a linked bot; a message of the hub chat with a line
   `/stopbots` alone ends the chain of its thread, so the chat's agent ends a loop with another bot itself. The bots of
