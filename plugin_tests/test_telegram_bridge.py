@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import itertools
+import logging
 from functools import partial
 from types import SimpleNamespace
 
@@ -634,7 +635,8 @@ def test_a_linked_bot_comes_in_as_its_member_and_its_mention_reaches_the_agent(b
     assert message["body"] == f"@{PROJECT} what does the plan say?"  # a new thread: no turn yet
 
 
-def test_the_bots_of_a_thread_take_four_turns_then_the_chain_ends_until_a_person_writes(bridged):
+def test_the_bots_of_a_thread_take_four_turns_then_the_chain_ends_until_a_person_writes(bridged, caplog):
+    caplog.set_level(logging.INFO, logger=bridge.log.name)  # as a hub logs: the bridge's records are made
     client, fake = bridged.client, bridged.fake
     chat = peer_linked(bridged)
     outcome, root = in_group(client, f"@{BOT} ask the peer bot about the release")
@@ -653,6 +655,8 @@ def test_the_bots_of_a_thread_take_four_turns_then_the_chain_ends_until_a_person
     assert len(to_group(fake)) == said_before + 1
     bodies = [m["body"] for m in came_in(bridged, chat) if m["author"]["login"] == OTHER]
     assert bodies == [f"[turn {n}/4] answer {n}" for n in range(1, 5)]
+    (ended,) = [record for record in caplog.records if record.getMessage() == "telegram chain of bots ended"]
+    assert ended.thread_root is not None
     roots = {m["thread_root_id"] for m in came_in(bridged, chat) if m["author"]["login"] == OTHER}
     assert len(roots) == 1 and None not in roots
     # A person writes in the thread: the bots have four turns again.
@@ -724,7 +728,8 @@ def test_stopbots_ends_the_chains_of_bots_at_once_and_a_bots_answer_to_its_notic
     assert came_in(bridged, chat)[-1]["body"] == "[turn 1] answer again"
 
 
-def test_a_hub_message_with_a_stopbots_line_ends_the_chain_of_its_thread(bridged):
+def test_a_hub_message_with_a_stopbots_line_ends_the_chain_of_its_thread(bridged, caplog):
+    caplog.set_level(logging.INFO, logger=bridge.log.name)  # as a hub logs: the bridge's records are made
     client, fake, headers = bridged.client, bridged.fake, bridged.headers
     chat = peer_linked(bridged)
     asked = sent(client, headers["owner"], chat["id"], "@peer_bot when is the release?")
@@ -739,6 +744,8 @@ def test_a_hub_message_with_a_stopbots_line_ends_the_chain_of_its_thread(bridged
     assert in_group(client, "You are welcome!", PEER_BOT, reply_to=last["message_id"])[0] == "chain_ended"
     assert in_group(client, "Bye", PEER_BOT, reply_to=out["message_id"])[0] == "chain_ended"
     assert came_in(bridged, chat)[-1]["body"] == "[turn 1/4] on Friday"
+    (stopped,) = [record for record in caplog.records if record.getMessage() == "telegram bots stopped"]
+    assert stopped.by == "person" and stopped.thread_root == asked["id"]
 
 
 def test_the_stop_of_the_bots_as_the_model_keeps_it():
