@@ -91,9 +91,16 @@ versions.
 | 2.10.0 | 1.8 | the same |
 | 2.11.0 | 1.8 | the same |
 | 2.12.0 | 1.8 | the same |
+| 2.12.1 | 1.8 | the same |
 
 ### Releases
 
+- **2.12.1**: telegram 1.7.1 carries a hub message with a `/stopbots` line to the group again. Since 1.6.0 the
+  bridge logged the thread it stopped under the key `thread`, a name `logging.LogRecord` keeps for itself, so a hub
+  that logs at INFO raised `KeyError` there: every try of the message's event failed and the group never got it,
+  though the chain of its thread had ended. The same log of a chain whose bots ran out of turns failed the webhook's
+  update. Both log `thread_root` now, and `plugin_tests/test_log_extra.py` keeps every `extra` of the plugins off the
+  record's own names. No migration.
 - **2.12.0**: telegram 1.7.0 gets a hub message addressed to a linked bot to that bot in any mode. A message of the
   hub chat, a person's or the agent's, that opens with `@<username>` of a linked bot and answers none of a bot's
   messages goes out as a reply to that bot's latest message in the group: a bot without Bot-to-Bot Communication Mode
@@ -244,7 +251,7 @@ You need `uv`, git and, for the tests that start a hub, Postgres.
 
 ```sh
 make setup   # evo-agents at the commit of evo-agents.lock in .evo-agents, a venv in .venv with both, editable
-make check   # ruff, import-linter, the import, raw SQL and packaging checks
+make check   # ruff, import-linter, the import, raw SQL, packaging and log extra checks
 make test    # every test; the hub's need EVO_HUB_TEST_DSN, such as postgresql://postgres:test@localhost:5432/postgres
 ```
 

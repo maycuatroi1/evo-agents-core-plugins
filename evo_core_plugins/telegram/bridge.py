@@ -393,7 +393,7 @@ class Group:
             if said is not None:  # a bot that answers the notice answers in the ended chain
                 state = model.threaded(state, said, root)
             await _keep(conn, bridge, state)
-        log.info("telegram chain of bots ended", extra={"bridge": bridge.id, "thread": root})
+        log.info("telegram chain of bots ended", extra={"bridge": bridge.id, "thread_root": root})
         return None
 
     async def body(self, conn, member: hub.Member, bridge: hub.Bridge, bot: str) -> str:
@@ -651,7 +651,7 @@ async def _carry(
                 fresh = await hub.bridge_read(conn, plugin(), bridge.id)
                 if fresh is not None:
                     await _keep(conn, bridge, model.ended(fresh.state, root))
-            log.info("telegram bots stopped", extra={"bridge": bridge.id, "thread": root, "by": read.author_kind})
+            log.info("telegram bots stopped", extra={"bridge": bridge.id, "thread_root": root, "by": read.author_kind})
         if going and not body.strip():
             first, going = going[0], going[1:]
             caption = model.caption(read.author_kind, read.author, url, left_out)

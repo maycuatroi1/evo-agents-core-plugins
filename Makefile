@@ -3,7 +3,8 @@
 #   make setup   a checkout of evo-agents at the commit of evo-agents.lock in .evo-agents, and a venv in .venv with
 #                that evo-agents (extras test and hub-server) and this repository, both editable
 #   make check   ruff, import-linter and the checks that read the source: plugin_tests/test_api_imports.py (what a
-#                plugin imports of evo_agents), plugin_tests/test_no_raw_sql.py, plugin_tests/test_packaging.py
+#                plugin imports of evo_agents), plugin_tests/test_no_raw_sql.py, plugin_tests/test_packaging.py,
+#                plugin_tests/test_log_extra.py (no extra of a log call overwrites a LogRecord attribute)
 #   make test    every test of plugin_tests; those that start a hub need Postgres (EVO_HUB_TEST_DSN) and skip without
 #
 # EVO_AGENTS_REF=main checks out evo-agents' main instead of the lock (the compat job); EVO_AGENTS_URL another clone,
@@ -17,7 +18,8 @@ VENV ?= .venv
 PYTHON_VERSION ?= 3.12
 PY := $(VENV)/bin/python
 PYTEST_ARGS ?= -n 4
-STATIC_TESTS := plugin_tests/test_api_imports.py plugin_tests/test_no_raw_sql.py plugin_tests/test_packaging.py
+STATIC_TESTS := plugin_tests/test_api_imports.py plugin_tests/test_no_raw_sql.py plugin_tests/test_packaging.py \
+	plugin_tests/test_log_extra.py
 
 .PHONY: setup check test lock
 
