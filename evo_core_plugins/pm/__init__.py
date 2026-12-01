@@ -128,7 +128,7 @@ PAGES = {
     },
 }
 
-# The commands of `evo-agents hub pm`, a file the CLI reads too without importing the plugin (cli_plugin_commands)
+# The commands of `evo-agents hub pm`, a file the CLI reads too without importing the plugin (plugin_commands)
 CLI = json.loads(Path(__file__).with_name("cli.json").read_text(encoding="utf-8"))
 
 MANIFEST = {
@@ -190,7 +190,7 @@ MANIFEST = {
     },
 }
 
-API = (1, 8)  # the version of the core plugin API the plugin is written for
+API = (1, 9)  # the version of the core plugin API the plugin is written for
 
 
 def manifest() -> dict:

@@ -1,5 +1,6 @@
 """The routes of the plugin crm, under /v1/x/crm/<project>/ for a member with a grant on a project that enabled it (the
-hub checks both first, ``evo_agents.hub.server.plugin_routes``; a project that did not enable it answers 404).
+hub checks both first, ``evo_agents.hub.server.plugins.routes.extension``; a project that did not enable it answers
+404).
 
 A reader reads: ``GET /{project}/contacts?stage=&source=`` the contacts with the count of each stage, and
 ``GET /{project}/contacts/{login}`` one contact with its touchpoints and the stages it reached. A writer adds a note to

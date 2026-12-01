@@ -17,7 +17,7 @@ from sqlalchemy import select
 
 from evo_agents.hub import tables
 from evo_agents.hub.plugin_calls import CoreContext
-from evo_agents.hub.server.core_plugin_api import _decision as decision
+from evo_agents.hub.server.core_plugin_api.service import decision
 from evo_core_plugins.jev import review
 from plugin_tests.test_jev_plugin import (  # noqa: F401 (fixtures)
     BASE,

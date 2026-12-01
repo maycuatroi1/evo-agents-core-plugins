@@ -230,7 +230,7 @@ def test_marketing_personal_account_goes_autonomous_only_for_its_owner_and_posts
 
 
 def test_marketing_an_agent_cannot_change_a_mode(mk):
-    from evo_agents.hub.server.core_plugin_api._types import issue_session
+    from evo_agents.hub.server.core_plugin_api.service.handles import issue_session
     from evo_agents.hub.server.security import MACHINE, Principal, RunScope
     from evo_core_plugins.marketing import server
 

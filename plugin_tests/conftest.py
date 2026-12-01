@@ -5,7 +5,7 @@ tests install declares entry points named ``pm``, ``crm`` and ``marketing`` in g
 hub with two plugins of one id runs either. Here every entry point of that group whose name this distribution also
 declares, from any other distribution, is left out of what ``evo_agents.plugins.core`` reads, so the hub the tests start
 loads the plugins of this checkout (``test_installed.py`` checks it), and the CLI, which reads the commands of the core
-plugins installed with it through the same entry points (``evo_agents.hub.cli_plugin_commands``), lists each plugin
+plugins installed with it through the same entry points (``evo_agents.hub.plugin_commands``), lists each plugin
 once. Once evo-ak declares no such entry point, this leaves nothing out.
 """
 
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from importlib.metadata import distribution
 
-from evo_agents.hub import cli_plugin_commands, plugin_calls
+from evo_agents.hub import plugin_calls, plugin_commands
 from evo_agents.plugins import core
 
 DISTRIBUTION = "evo-agents-core-plugins"
@@ -48,5 +48,5 @@ def entry_points(**params):
 
 
 core.entry_points = entry_points
-cli_plugin_commands.entry_points = entry_points
+plugin_commands.entry_points = entry_points
 plugin_calls.core_registry.cache_clear()

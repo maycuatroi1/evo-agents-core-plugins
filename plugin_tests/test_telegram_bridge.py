@@ -28,8 +28,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, insert, select, update
 
 from evo_agents.hub import chat_bridge_events, plugin_events, tables
-from evo_agents.hub.server import chat_store
 from evo_agents.hub.server.app import create_app
+from evo_agents.hub.server.chats.repository import store as chat_store
 from evo_core_plugins.telegram import bridge, bridge_model, server
 from evo_core_plugins.telegram import model as telegram
 from plugin_tests.fake_telegram import BOT, bot_left, group_chat, photo_update, private_chat, text_update

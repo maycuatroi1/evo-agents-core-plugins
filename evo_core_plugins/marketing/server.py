@@ -1,6 +1,6 @@
 """The routes of the plugin marketing, under /v1/x/marketing/<project>/ for a member with a grant on a project that
-enabled it (the hub checks both first, ``evo_agents.hub.server.plugin_routes``; a project that did not enable it answers
-404).
+enabled it (the hub checks both first, ``evo_agents.hub.server.plugins.routes.extension``; a project that did not enable
+it answers 404).
 
 A member with a grant reads the channels and the status and sets the kill switch (``POST /kill``). A writer reads the
 posts and the deny-list, proposes a post through the gate (``POST /posts``), saves a draft (``POST /drafts``), reports a

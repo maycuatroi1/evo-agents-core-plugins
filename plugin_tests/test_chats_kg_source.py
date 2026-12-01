@@ -7,14 +7,14 @@ the items, labels, threads and chats the source gives for a chat of one project 
 goes into the graph of each with a grant on the other in its audience; a message sent while the chat had no agent is
 in no graph; a thread and a chat carry the join of their messages; a new message queues a build, which the next joins;
 kg_status names the newest message read. The build keeps the graph in the hub's Postgres (``kg_graph_heads`` and the
-graph tables, ``evo_agents.hub.kg_graph_rows``) and writes no graph file: the rows read back hash as the build and hold
-what a build in memory of the worker's corpus gives (``evo_agents.kg.build.build_rows``), and a build of unchanged
-chats, by the hub or in memory, gives the same content hash. On the graph the worker built: a member with a grant on the
-project in no chat sees none of it, one who joined after the agent of the other project left sees what was said since
-and not the thread it went into, one taken out of the chat loses it at the next read with no build, and the edge from
-what a message mentions shows only to who reads the message; the snapshot the api reads it from
-(``evo_agents.hub.kg_snapshots.SnapshotCoordinator``) gives a reader in no chat none of its messages and a member those
-of their chats.
+graph tables, ``evo_agents.hub.kg.store.rows.GraphStore``) and writes no graph file: the rows read back hash as the
+build and hold what a build in memory of the worker's corpus gives (``evo_agents.kg.build.build_rows``), and a build
+of unchanged chats, by the hub or in memory, gives the same content hash. On the graph the worker built: a member with
+a grant on the project in no chat sees none of it, one who joined after the agent of the other project left sees what
+was said since and not the thread it went into, one taken out of the chat loses it at the next read with no build, and
+the edge from what a message mentions shows only to who reads the message; the snapshot the api reads it from
+(``evo_agents.hub.kg.serve.snapshots.SnapshotCoordinator``) gives a reader in no chat none of its messages and a
+member those of their chats.
 
 Projects alpha and beta enable the plugin and grant it chats:read. Chat one (Kiwi rollout) is alice's with dave and the
 agents of both; m1 is said there, the agent of beta leaves, bob joins, and dave answers m1 with m2. Chat two (Mango) has
@@ -40,10 +40,15 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from evo_agents.hub import kg_graph_rows, kg_snapshots, kg_sources, plugin_calls, tables
-from evo_agents.hub.kg_build import worker_project
-from evo_agents.hub.server import chat_graph  # the label rule of chats, which the plugin asks the hub for
-from evo_agents.hub.server.chat_access import LabelProject
+from evo_agents.hub import plugin_calls, tables
+from evo_agents.hub.kg.build.build import worker_project
+from evo_agents.hub.kg.serve import snapshots as kg_snapshots
+from evo_agents.hub.kg.sources import plugins as kg_sources
+from evo_agents.hub.kg.store.rows import GraphStore
+from evo_agents.hub.server.chats.models.access import LabelProject
+from evo_agents.hub.server.chats.service import (
+    graph as chat_graph,  # the label rule of chats, which the plugin asks the hub for
+)
 from evo_agents.kg.build import build_rows, verify_rows
 from evo_agents.kg.snapshot_search import SnapshotSearch
 from evo_agents.plugins import core
@@ -162,7 +167,8 @@ def source_items(hub, project: str) -> SimpleNamespace:
                 project_id = await conn.execute(select(tables.projects.c.id).where(tables.projects.c.name == project))
                 project_id = project_id.scalar_one()
             knowledge = {"policy": {"levels": LEVELS}}
-            return await kg_sources.read_sources(engine, None, project_id, project, knowledge)
+            async with engine.connect() as conn:
+                return await kg_sources.read_sources(conn, engine, None, project_id, project, knowledge)
         finally:
             await engine.dispose()
 
@@ -180,13 +186,13 @@ def project_id(hub, project: str = A) -> int:
 
 
 def kept_graph(hub, project: str = A):
-    """The rows of ``project``'s graph as the hub's tables keep them (``kg_graph_rows.read_graph``)."""
+    """The rows of ``project``'s graph as the hub's tables keep them (``GraphStore.read``)."""
 
     async def read():
         engine = make_engine(hub.db)
         try:
             async with engine.connect() as conn:
-                return await kg_graph_rows.read_graph(conn, project_id(hub, project))
+                return await GraphStore(conn, project_id(hub, project)).read()
         finally:
             await engine.dispose()
 
@@ -358,7 +364,7 @@ def test_chats_unchanged_build_the_same_content_hash_on_the_hub_and_in_memory(hu
     assert built["status"] == "succeeded"
 
     done(hub.client.post(f"/v1/kg/{A}/builds", headers=hub.alice), 202)  # nothing changed since
-    with caplog.at_level("INFO", logger="evo_agents.hub.kg_build"):
+    with caplog.at_level("INFO", logger="evo_agents.hub.kg.build.build"):
         run_jobs(hub.db, hub.s3, hub.worker_dir)
     same = builds(hub)[0]
     assert same["id"] != built["id"] and same["status"] == "succeeded" and same["graph_kept"]
@@ -467,7 +473,7 @@ def test_chats_source_gives_nothing_and_queues_nothing_without_chats_read(hub):
 
 
 def test_chats_node_kinds_are_hub_kinds():
-    from evo_agents.kg.schema import HUB_KINDS, ITEM_KIND_TO_NODE
+    from evo_agents.schema.ontology import HUB_KINDS, ITEM_KIND_TO_NODE
 
     assert {ITEM_KIND_TO_NODE[k] for k in ("chat", "thread", "message")} == {"Chat", "ChatThread", "ChatMessage"}
     assert {"Chat", "ChatThread", "ChatMessage"} <= set(HUB_KINDS)

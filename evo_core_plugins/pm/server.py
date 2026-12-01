@@ -1,5 +1,5 @@
-"""The route of the plugin pm, under /v1/x/pm/<project>/ for a member with a grant on a project that enabled it (the
-hub checks both first, ``evo_agents.hub.server.plugin_routes``; a project that did not enable it answers 404).
+"""The route of the plugin pm, under /v1/x/pm/<project>/ for a member with a grant on a project that enabled it (the hub
+checks both first, ``evo_agents.hub.server.plugins.routes.extension``; a project that did not enable it answers 404).
 
 ``GET /{project}/daily?date=YYYY-MM-DD`` answers the daily report of the project (``models.PmDaily``): the day is
 today in the project's time zone when ``date`` is left out. A reader reads: the report shows the tasks, plans, runs and
