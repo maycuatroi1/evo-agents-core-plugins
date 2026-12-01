@@ -92,8 +92,14 @@ versions.
 | 2.11.0 | 1.8 | the same |
 | 2.12.0 | 1.8 | the same |
 | 2.12.1 | 1.8 | the same |
+| 2.13.0 | 1.8 | the same |
 
 ### Releases
+
+- **2.13.0**: telegram 1.8.0 keeps the status lines of a linked bot's gateway out of the hub: a project's config
+  `bot_status_patterns` (regular expressions, a dot across lines) names them, and a linked bot's message whose whole
+  text one matches takes no turn of its thread and starts no run, while the group still shows it
+  (`docs/telegram-plugin.md`, "Another bot in the group"). Without the config nothing changes. No migration.
 
 - **2.12.1**: telegram 1.7.1 carries a hub message with a `/stopbots` line to the group again. Since 1.6.0 the
   bridge logged the thread it stopped under the key `thread`, a name `logging.LogRecord` keeps for itself, so a hub

@@ -313,6 +313,8 @@ class Group:
         turn, limit = None, model.MAX_BOT_TURNS
         if is_bot and model.streaming(self.text):
             return "held"  # a streamed answer: its last edit comes in (``edited``)
+        if is_bot and await self.status_line(bridge):
+            return "status_line"
         if is_bot:
             taken = await self.bot_turn(bridge, replied)
             if taken is None:
@@ -364,6 +366,20 @@ class Group:
             )
             return "refused"
         return "bridged_in"
+
+    async def status_line(self, bridge: hub.Bridge) -> bool:
+        """Whether a linked bot's message is a status line of its gateway, as the config ``bot_status_patterns`` of the
+        projects that enable the plugin says (the hub tells a plugin no project of a chat, so the patterns of every
+        such project apply to every bridge): it stays out of the hub, takes no turn of the thread and starts no run;
+        the group still shows it. Logged with the pattern's index, never the text."""
+        async with hub.begin(self.request) as conn:
+            configs = await hub.project_configs(conn, plugin(), None)
+        patterns = model.status_patterns([found.values for found in configs])
+        matched = model.status_line(self.text, patterns) if patterns else None
+        if matched is None:
+            return False
+        log.info("telegram bot status line kept out", extra={"bridge": bridge.id, "pattern": matched})
+        return True
 
     async def bot_turn(self, bridge: hub.Bridge, replied: int | None) -> tuple[int, int | None] | None:
         """(the turn a linked bot's message takes in the thread it replies to, 0 for one that starts a thread; the

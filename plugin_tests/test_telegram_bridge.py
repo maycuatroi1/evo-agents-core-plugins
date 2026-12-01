@@ -635,6 +635,48 @@ def test_a_linked_bot_comes_in_as_its_member_and_its_mention_reaches_the_agent(b
     assert message["body"] == f"@{PROJECT} what does the plan say?"  # a new thread: no turn yet
 
 
+STATUS_PATTERNS = [r"⚙ tool .*", r".*\bwaiting for the model\b.*", r"(unclosed"]
+
+
+def test_a_linked_bots_status_line_stays_out_takes_no_turn_and_a_persons_comes_in(bridged):
+    client, headers = bridged.client, bridged.headers
+    chat = peer_linked(bridged)
+    values = {"bot_status_patterns": STATUS_PATTERNS}
+    written = client.post(
+        f"/v1/projects/{PROJECT}/plugins/telegram/config", json={"values": values}, headers=headers["owner"]
+    )
+    assert written.status_code == 200, written.text
+    outcome, root = in_group(client, f"@{BOT} ask the peer bot about the release")
+    assert outcome == "bridged_in"
+    # The bot's gateway lines stay out of the hub, the one across lines too, and take no turn of the thread.
+    assert in_group(client, "⚙ tool shell\nls -la", PEER_BOT, reply_to=root)[0] == "status_line"
+    assert in_group(client, "  (still waiting for the model)  ", PEER_BOT, reply_to=root)[0] == "status_line"
+    # Its answer that only names the same words is not a status line: the pattern must match the whole text.
+    assert in_group(client, "The release is ready; ⚙ tool shell ran", PEER_BOT, reply_to=root)[0] == "bridged_in"
+    # A person's message is never held back by the patterns.
+    assert in_group(client, "⚙ tool shell", reply_to=root)[0] == "bridged_in"
+    bodies = [m["body"] for m in came_in(bridged, chat)]
+    assert "[turn 1/4] The release is ready; ⚙ tool shell ran" in bodies  # the first turn of the bot in the thread
+    assert not [body for body in bodies if "ls -la" in body or "waiting for the model" in body]
+    assert bodies[-1] == "⚙ tool shell"
+
+
+def test_the_status_patterns_as_the_model_reads_them():
+    configs = [
+        {"bot_status_patterns": ["a.*", "(bad", "a.*", "x" * 201, 7]},
+        {},
+        {"bot_status_patterns": "not a list"},
+        {"bot_status_patterns": [f"p{n}" for n in range(30)]},
+    ]
+    patterns = bridge_model.status_patterns(configs)
+    assert [p.pattern for p in patterns] == ["a.*"] + [f"p{n}" for n in range(bridge_model.MAX_STATUS_PATTERNS - 1)]
+    assert bridge_model.status_line("  abc\ndef ", patterns) == 0  # a dot matches across lines
+    assert bridge_model.status_line("p3", patterns) == 4
+    assert bridge_model.status_line("p3 and more", patterns) is None  # the whole text, not a part of it
+    assert bridge_model.status_line("   ", patterns) is None
+    assert bridge_model.status_patterns([]) == ()
+
+
 def test_the_bots_of_a_thread_take_four_turns_then_the_chain_ends_until_a_person_writes(bridged, caplog):
     caplog.set_level(logging.INFO, logger=bridge.log.name)  # as a hub logs: the bridge's records are made
     client, fake = bridged.client, bridged.fake

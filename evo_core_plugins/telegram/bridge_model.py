@@ -63,6 +63,9 @@ TURN_MARK = "[turn {turn}/{limit}] "
 TURN_MARK_UNBOUNDED = "[turn {turn}] "
 # what a bot that streams its answer puts at the end of the message it is still editing (Hermes: " ▉")
 STREAMING_TAILS = ("▉", "▊", "▋", "▌", "▍", "▎", "▏", "█")
+STATUS_PATTERNS_KEY = "bot_status_patterns"  # the key of the plugin's config: the status lines of linked bots
+MAX_STATUS_PATTERNS = 20  # the patterns the bridge reads across every project's config
+MAX_STATUS_PATTERN_CHARS = 200  # the longest pattern it compiles
 CHAIN_ENDED = (
     "This thread had its {limit} turns between bots, so the hub takes no more of theirs here. "
     "{opener}A message of a person in the thread gives them {limit} more."
@@ -477,6 +480,40 @@ def streaming(text: str) -> bool:
     """Whether a bot's ``text`` is an answer it is still writing: it ends with a cursor of STREAMING_TAILS, which the
     bot's last edit takes off. Such a message is held, not carried, until that edit."""
     return text.rstrip().endswith(STREAMING_TAILS)
+
+
+def status_patterns(configs: Sequence[Mapping]) -> tuple[re.Pattern, ...]:
+    """The patterns of ``STATUS_PATTERNS_KEY`` in each of ``configs`` (the plugin's config in each project that enables
+    it), compiled, each once, in their order: at most MAX_STATUS_PATTERNS, each within MAX_STATUS_PATTERN_CHARS. A
+    pattern that is not a string or does not compile is left out, so one bad entry does not stop the others."""
+    found: dict[str, re.Pattern] = {}
+    for config in configs:
+        listed = config.get(STATUS_PATTERNS_KEY)
+        for pattern in listed if isinstance(listed, list | tuple) else ():
+            if len(found) >= MAX_STATUS_PATTERNS:
+                return tuple(found.values())
+            if not isinstance(pattern, str) or not pattern or len(pattern) > MAX_STATUS_PATTERN_CHARS:
+                continue
+            if pattern in found:
+                continue
+            try:
+                found[pattern] = re.compile(pattern, re.DOTALL)
+            except re.error:
+                continue
+    return tuple(found.values())
+
+
+def status_line(text: str, patterns: Sequence[re.Pattern]) -> int | None:
+    """The index in ``patterns`` of the first one the whole of a linked bot's ``text`` matches (its surrounding blanks
+    aside, a dot matching across lines): a status line of the bot's gateway, which stays out of the hub. None when no
+    pattern matches the whole text, or the text is blank."""
+    stripped = text.strip()
+    if not stripped:
+        return None
+    for index, pattern in enumerate(patterns):
+        if pattern.fullmatch(stripped) is not None:
+            return index
+    return None
 
 
 def bot_turn_limit(state: Mapping) -> int | None:
