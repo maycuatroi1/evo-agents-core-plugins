@@ -225,6 +225,20 @@ about, not to, and is not sent it.
 From 1.4.3 a run that a linked bot's message started shows no progress line in the group: the bot gets the agent's
 answer as the last message of that run, not a progress edit after it. The typing indicator still shows.
 
+From 1.8.0 a project keeps the status lines of a linked bot's gateway out of the hub with the plugin's config
+`bot_status_patterns`: up to 20 regular expressions (Python, each within 200 characters, a dot matching across lines).
+A message of a linked bot whose whole text, its surrounding blanks aside, one pattern matches does not come in: it
+takes no turn of its thread, starts no run, and the webhook answers `status_line`. The group still shows it, since
+the bridge only filters what reaches the hub. A message that merely contains the same words comes in as before, and a
+person's message is never held back. The hub tells a plugin no project of a chat, so the patterns of every project
+that enables the plugin apply to every bridge of the hub; a pattern that does not compile is left out. The bridge
+logs each message it keeps out with the bridge and the pattern's index, never its text.
+
+```sh
+evo-agents hub plugin config telegram --project demo --set 'bot_status_patterns=["⚙ tool .*", ".*waiting for the model.*"]'
+evo-agents hub plugin config telegram --project demo --set 'bot_status_patterns=[]'   # off
+```
+
 The bridge remembers the thread of its last 100 group messages and the turns of its last 30 threads; a bot's reply to
 a message older than that starts a new chain.
 

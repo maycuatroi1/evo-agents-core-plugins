@@ -29,9 +29,27 @@ API = (1, 8)  # the version of the API of core plugins this plugin is written fo
 SERVER = "evo_core_plugins.telegram.server"
 BRIDGE = "evo_core_plugins.telegram.bridge"
 
+# A project's settings (1.8.0): the status lines of linked bots the bridge keeps out of the hub (bridge_model).
+CONFIG = {
+    "type": "object",
+    "properties": {
+        "bot_status_patterns": {
+            "title": "Status lines of linked bots",
+            "description": "Regular expressions (Python, a dot matching across lines). A message of a bot a hub admin "
+            "linked to a member whose whole text one of them matches stays out of the bridged chat: it takes no turn "
+            "of its thread and starts no run, while the group still shows it. The patterns of every project that "
+            "enables the plugin apply to every bridge of the hub; one that does not compile is left out.",
+            "type": "array",
+            "items": {"type": "string", "minLength": 1, "maxLength": 200},
+            "maxItems": 20,
+            "default": [],
+        },
+    },
+}
+
 MANIFEST = {
     "id": "telegram",
-    "version": "1.7.1",
+    "version": "1.8.0",
     "publisher": "evo-agents",
     "tier": "core",
     "name": "Telegram",
@@ -39,6 +57,7 @@ MANIFEST = {
     "engines": {"evo-agents": ">=0.23.1"},
     "plugin_api": 1,
     "permissions": ["chats:read", "chats:write"],
+    "config": CONFIG,
     "contributes": {
         "channels": [{"name": "telegram", "title": "Telegram", "python": f"{SERVER}:TelegramChannel"}],
         "routes": [
