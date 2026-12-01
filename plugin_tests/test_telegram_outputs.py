@@ -31,8 +31,8 @@ if getattr(runs, "OUTPUT_NOTICE", None) != "run_outputs":
 
 from fastapi.testclient import TestClient
 
-from evo_agents.hub.server import notifications
 from evo_agents.hub.server.app import create_app
+from evo_agents.hub.server.notifications.service import deliveries
 from plugin_tests.test_telegram import (
     OWNER_CHAT,
     bot,  # noqa: F401 (a fixture)
@@ -68,7 +68,7 @@ def deliver(client, *, blobs: bool = True) -> dict:
     """One pass of the job hub.deliver_notifications, with the store the hub signs the files' GETs with."""
     engine, config = client.app.state.engine, client.app.state.config
     store = client.app.state.blobs if blobs else None
-    return client.portal.call(partial(notifications.deliver_notifications, engine, config=config, blobs=store))
+    return client.portal.call(partial(deliveries.deliver_notifications, engine, config=config, blobs=store))
 
 
 def uploaded(payload: dict) -> list[tuple[str, bytes]]:

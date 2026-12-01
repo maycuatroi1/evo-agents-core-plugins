@@ -29,8 +29,9 @@ from sqlalchemy import delete, extract, func, insert, select, update
 
 from evo_agents.hub import tables
 from evo_agents.hub import telegram as model
-from evo_agents.hub.server import notifications
 from evo_agents.hub.server.app import create_app
+from evo_agents.hub.server.notifications import models as notification_models
+from evo_agents.hub.server.notifications.service import deliveries
 from evo_agents.hub.server.security import CSRF_HEADER, SESSION_COOKIE, csrf_token, hash_token
 from evo_core_plugins.telegram import server as server_telegram
 from plugin_tests.fake_telegram import (
@@ -186,7 +187,7 @@ def press(client, chat_id: int, data: str, message: dict) -> str:
 
 def deliver(client) -> dict:
     engine, config = client.app.state.engine, client.app.state.config
-    return client.portal.call(partial(notifications.deliver_notifications, engine, config=config))
+    return client.portal.call(partial(deliveries.deliver_notifications, engine, config=config))
 
 
 def replies(fake: FakeTelegram, chat_id: int) -> list[str]:
@@ -772,7 +773,7 @@ def test_a_member_whose_grant_went_gets_nothing_of_that_project_on_telegram(clie
     assert deliver(client) == {"delivered": 1, "retried": 0, "failed": 1}  # the web's, which the grant hides
     assert len(bot.fake.sent()) == sent_before
     ((state, attempts, external_id, error),) = telegram_deliveries(hub_db)
-    assert (state, attempts, external_id, error) == ("failed", 1, None, notifications.NO_GRANT)
+    assert (state, attempts, external_id, error) == ("failed", 1, None, notification_models.NO_GRANT)
     assert status(client, hub["owner"])["enabled"] is True  # the chat stays linked for the projects left
 
 
@@ -799,7 +800,11 @@ def test_a_chat_lives_no_longer_than_the_web_session_that_linked_it(client, hub,
     decision_id = sent.decision["id"]
     assert client.post("/v1/auth/logout", headers=hub["owner_web"]).status_code == 204
     shown = status(client, hub["owner"])
-    assert (shown["linked"], shown["enabled"], shown["disabled_reason"]) == (True, False, notifications.SESSION_ENDED)
+    assert (shown["linked"], shown["enabled"], shown["disabled_reason"]) == (
+        True,
+        False,
+        notification_models.SESSION_ENDED,
+    )
     # Its buttons and replies answer nothing more.
     assert press(client, OWNER_CHAT, f"d:{decision_id}:postgres", sent.message) == "refused"
     assert bot.fake.sent("answerCallbackQuery")[-1]["text"].startswith("This chat is not linked to the hub")
@@ -811,9 +816,9 @@ def test_a_chat_lives_no_longer_than_the_web_session_that_linked_it(client, hub,
     asked(client, sent.worker, sent.run["id"], question="After the sign-out?")
     assert deliver(client) == {"delivered": 1, "retried": 0, "failed": 1}
     assert len(bot.fake.sent()) == sent_before
-    assert telegram_deliveries(hub_db)[-1][::3] == ("failed", notifications.SESSION_ENDED)
+    assert telegram_deliveries(hub_db)[-1][::3] == ("failed", notification_models.SESSION_ENDED)
     ((enabled, config),) = sql(hub_db, select(CHANNELS.c.enabled, CHANNELS.c.config))
-    assert enabled is False and config["disabled_reason"] == notifications.SESSION_ENDED
+    assert enabled is False and config["disabled_reason"] == notification_models.SESSION_ENDED
     # /stop still unlinks it, whatever became of the session.
     assert say(client, OWNER_CHAT, "/stop") == "unlinked"
     assert status(client, hub["owner"])["linked"] is False
@@ -829,7 +834,7 @@ def test_a_chat_lives_no_longer_than_the_web_session_that_linked_it(client, hub,
             sql(hub_db, update(tokens).values(**ended).where(tokens.c.id == session_id))
         else:
             assert client.delete(f"/v1/admin/tokens/{session_id}", headers=hub["admin"]).status_code == 204
-        assert status(client, hub["owner"])["disabled_reason"] == notifications.SESSION_ENDED, end
+        assert status(client, hub["owner"])["disabled_reason"] == notification_models.SESSION_ENDED, end
 
 
 def test_a_hub_admin_unlinks_any_members_chat(client, hub, hub_db, bot):

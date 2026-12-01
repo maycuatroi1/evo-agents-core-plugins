@@ -153,7 +153,8 @@ HOLDS_SECRET = (
     "again without it, and give a credential on the hub."
 )
 # The 422 the hub's answer_decision gives words its filter of secrets masks any part of, word for word
-# (core_plugin_api._acts.HOLDS_SECRET of evo-agents, which the API does not export): every other 422 is their length.
+# (core_plugin_api.service.acts.HOLDS_SECRET of evo-agents, which the API does not export): every other 422 is their
+# length.
 HUBS_HOLDS_SECRET = (
     "the answer looks like it holds a secret (a token, a key or a password), so the hub kept none of it: "
     "answer again without it, and give a credential on the hub"

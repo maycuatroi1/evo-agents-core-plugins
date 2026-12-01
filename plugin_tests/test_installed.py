@@ -15,7 +15,7 @@ import pytest
 
 from evo_agents.hub import plugin_calls
 from evo_agents.hub.server import core_plugin_api as hub
-from evo_agents.hub.server import notifications
+from evo_agents.hub.server.notifications.service import channels as notifications
 from evo_agents.plugins import core
 from evo_core_plugins import PLUGINS
 from evo_core_plugins import __main__ as command

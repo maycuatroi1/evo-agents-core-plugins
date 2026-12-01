@@ -143,7 +143,7 @@ def test_marketing_browser_the_session_reaches_the_claim_and_nothing_else(mk):
 
 
 def test_marketing_browser_the_scope_of_an_agent_run_may_not_claim_or_report():
-    from evo_agents.hub.server.core_plugin_api._types import issue_session
+    from evo_agents.hub.server.core_plugin_api.service.handles import issue_session
     from evo_agents.hub.server.security import MACHINE, Principal, RunScope
 
     scope = RunScope(7, "northwind", "writer", "internal")

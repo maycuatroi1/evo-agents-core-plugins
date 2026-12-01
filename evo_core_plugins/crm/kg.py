@@ -1,7 +1,7 @@
 """The plugin's source of its project's knowledge graph, the contribution ``contacts`` to extension point kg_sources
-(``evo_agents.hub.kg_sources``): one document of kind ``doc`` for each contact, which says three things and no more:
-its login, its source and its stage. No touchpoint, no note, no time of a touchpoint and no link reaches the graph.
-Each document carries the label of its row.
+(``evo_agents.hub.kg.sources.plugins``): one document of kind ``doc`` for each contact, which says three things and no
+more: its login, its source and its stage. No touchpoint, no note, no time of a touchpoint and no link reaches the
+graph. Each document carries the label of its row.
 """
 
 from __future__ import annotations
