@@ -21,7 +21,7 @@ if pg.DSN:
     import httpx
     from sqlalchemy import insert, select
 
-    from evo_agents.hub import tables
+    from evo_agents.hub.tables import core as tables
     from evo_core_plugins.crm import tables as crm_tables
     from tests.hub.live import sql
 

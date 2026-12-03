@@ -18,8 +18,10 @@ if not pg.DSN:
 
 from sqlalchemy import insert, select, update
 
-from evo_agents.hub import plugin_jobs, runs, tables
+from evo_agents.hub.plugin import jobs as plugin_jobs
+from evo_agents.hub.runs import core as runs
 from evo_agents.hub.server import core_plugin_api as api
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.pm import DAILY_CRON, MANIFEST, job, settings
 from evo_core_plugins.pm import tables as pm_tables
 from plugin_tests.test_pm_daily_plugin import EVERY_DAY, client, pm_core  # noqa: F401 (fixtures)

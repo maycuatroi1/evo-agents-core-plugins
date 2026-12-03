@@ -19,9 +19,9 @@ if not pg.DSN:
 
 from sqlalchemy import insert, select
 
-from evo_agents.hub import tables
-from evo_agents.hub.plugin_calls import CoreContext
-from evo_agents.hub.server.task_dispatch import hand_own_task
+from evo_agents.hub.plugin.calls import CoreContext
+from evo_agents.hub.server.runs.routes.task_dispatch import hand_own_task
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.marketing import MANIFEST, loop, store, tools
 from evo_core_plugins.marketing import tables as marketing_tables
 from evo_core_plugins.marketing.adapters.base import HttpResponse

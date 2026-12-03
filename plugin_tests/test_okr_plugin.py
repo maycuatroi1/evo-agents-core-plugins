@@ -26,9 +26,9 @@ if not pg.DSN:
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, func, select, update
 
-from evo_agents.hub import tables
 from evo_agents.hub.server import core_plugin_api as hub_api
 from evo_agents.hub.server.app import create_app
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.okr import manifest, rules
 from evo_core_plugins.okr import tables as okr_tables
 from tests.hub import live

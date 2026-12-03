@@ -24,8 +24,8 @@ if not pg.DSN:
 
 from sqlalchemy import func, insert, null, select, update
 
-from evo_agents.hub import tables
-from evo_agents.hub.plugin_calls import CoreContext
+from evo_agents.hub.plugin.calls import CoreContext
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.crm import MANIFEST, job, rules
 from evo_core_plugins.crm import kg as crm_kg
 from evo_core_plugins.crm import tables as crm_tables

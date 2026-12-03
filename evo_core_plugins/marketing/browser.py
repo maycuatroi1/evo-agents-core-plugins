@@ -3,7 +3,7 @@
 A browser cannot run in the hub, and the login session of an account must reach no model. So a post for a channel with
 no posting API (Viblo, the Facebook profile, Reddit or TikTok before their API is approved; Hacker News stays draft
 only) that passes the gate is ``queued``. A script on a worker with a browser (``evo-agents hub marketing browser-post``,
-``evo_agents.hub.browser_post``) claims the oldest one: the post is ``posting`` and the answer holds the text and
+``evo_agents.hub.browser.post``) claims the oldest one: the post is ``posting`` and the answer holds the text and
 the sealed login session of the account. The script fills the form, and reports the outcome:
 
 - ``posted``: the post is ``posted`` with its link and the screenshot taken after it;

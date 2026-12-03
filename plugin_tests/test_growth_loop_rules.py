@@ -102,7 +102,7 @@ def test_growth_loop_rules_a_new_github_touch_makes_community_work(client, hub, 
 
 
 def test_growth_loop_rules_handler_of_crm_makes_nothing_for_a_contact_deleted_since(client, hub, hub_db):
-    from evo_agents.hub.plugin_calls import CoreContext
+    from evo_agents.hub.plugin.calls import CoreContext
     from evo_core_plugins.crm import loop
 
     context = CoreContext("crm", client.app.state.engine, None, "x", project_id(hub_db))

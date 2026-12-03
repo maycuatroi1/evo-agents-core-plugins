@@ -16,7 +16,7 @@ pytest.importorskip("psycopg")
 from psycopg import errors
 from sqlalchemy import insert, select
 
-from evo_agents.hub import tables
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.marketing import MANIFEST, settings, weekly
 from evo_core_plugins.marketing import tables as marketing_tables
 from plugin_tests.test_growth_marketer import project_id

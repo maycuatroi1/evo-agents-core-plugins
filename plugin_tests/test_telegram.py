@@ -27,12 +27,12 @@ import httpx
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, extract, func, insert, select, update
 
-from evo_agents.hub import tables
 from evo_agents.hub import telegram as model
 from evo_agents.hub.server.app import create_app
 from evo_agents.hub.server.notifications import models as notification_models
 from evo_agents.hub.server.notifications.service import deliveries
 from evo_agents.hub.server.security import CSRF_HEADER, SESSION_COOKIE, csrf_token, hash_token
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.telegram import server as server_telegram
 from plugin_tests.fake_telegram import (
     BOT,

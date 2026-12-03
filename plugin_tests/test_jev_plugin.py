@@ -28,12 +28,12 @@ import httpx
 from fastapi.testclient import TestClient
 from sqlalchemy import func, insert, select
 
-from evo_agents.hub import tables
 from evo_agents.hub.server import core_plugin_api as hub_api
 from evo_agents.hub.server.app import create_app
 from evo_agents.hub.server.core_plugin_api.service.handles import (
     issue_session,  # a test stands in for the hub that issues a session
 )
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins import PLUGINS
 from evo_core_plugins.jev import client as jev_client
 from evo_core_plugins.jev import manifest, service, settings, store

@@ -40,17 +40,18 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from evo_agents.hub import plugin_calls, tables
 from evo_agents.hub.kg.build.build import worker_project
 from evo_agents.hub.kg.serve import snapshots as kg_snapshots
 from evo_agents.hub.kg.sources import plugins as kg_sources
 from evo_agents.hub.kg.store.rows import GraphStore
+from evo_agents.hub.plugin import calls as plugin_calls
 from evo_agents.hub.server.chats.models.access import LabelProject
 from evo_agents.hub.server.chats.service import (
     graph as chat_graph,  # the label rule of chats, which the plugin asks the hub for
 )
+from evo_agents.hub.tables import core as tables
 from evo_agents.kg.build import build_rows, verify_rows
-from evo_agents.kg.snapshot_search import SnapshotSearch
+from evo_agents.kg.snapshot.search import SnapshotSearch
 from evo_agents.plugins import core
 from evo_agents.plugins.core import ENTRY_POINT_GROUP
 from evo_core_plugins.chats import kg as chats_kg

@@ -27,9 +27,11 @@ if not pg.DSN:
 from fastapi.testclient import TestClient
 from sqlalchemy import func, insert, select, update
 
-from evo_agents.hub import chat_bridge_events, plugin_events, tables
+from evo_agents.hub.plugin import events as plugin_events
 from evo_agents.hub.server.app import create_app
+from evo_agents.hub.server.chats.repository import bridge_events as chat_bridge_events
 from evo_agents.hub.server.chats.repository import store as chat_store
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.telegram import bridge, bridge_model, server
 from evo_core_plugins.telegram import model as telegram
 from plugin_tests.fake_telegram import BOT, bot_left, group_chat, photo_update, private_chat, text_update
@@ -453,7 +455,7 @@ def test_a_runs_progress_is_one_message_edited_and_the_agents_check_is_a_reactio
 
 
 def test_a_run_at_work_shows_the_bot_typing_in_the_group_until_it_ends_or_its_time_runs_out(bridged, pace):
-    from evo_agents.hub.plugin_calls import CoreContext
+    from evo_agents.hub.plugin.calls import CoreContext
 
     client, db, fake, chat = bridged.client, bridged.db, bridged.fake, bridged.chat
     in_group(client, f"@{BOT} run the checks")
