@@ -82,7 +82,7 @@ route words the report for it (`render=text`, `evo_core_plugins/pm/cli_text.py`)
 
 ## The morning job
 
-The job `daily` runs every 15 minutes (`*/15 * * * *`, UTC, `hub.plugin_jobs`). For each project that enables pm it takes
+The job `daily` runs every 15 minutes (`*/15 * * * *`, UTC, `hub.plugin.jobs`). For each project that enables pm it takes
 the date and time now in the project's `timezone`; on a day outside `working_days` (Saturday, 6, and Sunday, 7, count when
 the config lists them), before `digest_at`, or when the pm or tasks config cannot be used, it does nothing. On a working
 day, the first pass from `digest_at` on sends, and later passes send nothing more (see Once). A project left at the defaults

@@ -20,8 +20,8 @@ if not pg.DSN:
 
 from sqlalchemy import func, select, update
 
-from evo_agents.hub import tables
-from evo_agents.hub.plugin_calls import CoreContext
+from evo_agents.hub.plugin.calls import CoreContext
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.editorial import events, flow, judge, marginalia, probes
 from plugin_tests.test_editorial_plugin import BASE, CONFIG, client, editorial, ok, project_id  # noqa: F401
 from tests.hub import live

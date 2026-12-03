@@ -23,9 +23,10 @@ if not pg.DSN:
 from fastapi.testclient import TestClient
 from sqlalchemy import func, insert, select
 
-from evo_agents.hub import plugin_calls, tables
+from evo_agents.hub.plugin import calls as plugin_calls
 from evo_agents.hub.server import core_plugin_api as hub_api
 from evo_agents.hub.server.app import create_app
+from evo_agents.hub.tables import core as tables
 from evo_agents.plugins import core
 from evo_agents.plugins.core import ENTRY_POINT_GROUP
 from evo_core_plugins.marketing import flow, job, store

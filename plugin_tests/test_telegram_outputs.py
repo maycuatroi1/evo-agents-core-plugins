@@ -21,7 +21,7 @@ from tests.hub import pg
 if not pg.DSN:
     pytest.skip(pg.SKIP_REASON, allow_module_level=True)
 
-from evo_agents.hub import runs
+from evo_agents.hub.runs import core as runs
 
 if getattr(runs, "OUTPUT_NOTICE", None) != "run_outputs":
     pytest.skip(

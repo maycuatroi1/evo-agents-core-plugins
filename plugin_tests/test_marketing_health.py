@@ -15,7 +15,7 @@ pytest.importorskip("psycopg")
 from psycopg import errors
 from sqlalchemy import insert, select
 
-from evo_agents.hub import tables
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.marketing import tables as marketing_tables
 from evo_core_plugins.marketing.adapters.base import HttpResponse
 from plugin_tests.test_marketing_plugin import (  # noqa: F401 (fixtures)

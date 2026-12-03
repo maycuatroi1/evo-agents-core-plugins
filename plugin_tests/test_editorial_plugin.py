@@ -24,10 +24,10 @@ if not pg.DSN:
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
-from evo_agents.hub import tables
-from evo_agents.hub.plugin_calls import CoreContext
+from evo_agents.hub.plugin.calls import CoreContext
 from evo_agents.hub.server import core_plugin_api as hub_api
 from evo_agents.hub.server.app import create_app
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.editorial import kg as editorial_kg
 from evo_core_plugins.editorial import manifest
 from evo_core_plugins.editorial import tables as editorial_tables

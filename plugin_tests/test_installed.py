@@ -13,7 +13,7 @@ import sys
 
 import pytest
 
-from evo_agents.hub import plugin_calls
+from evo_agents.hub.plugin import calls as plugin_calls
 from evo_agents.hub.server import core_plugin_api as hub
 from evo_agents.hub.server.notifications.service import channels as notifications
 from evo_agents.plugins import core

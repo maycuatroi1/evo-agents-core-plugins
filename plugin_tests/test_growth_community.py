@@ -19,8 +19,8 @@ if not pg.DSN:
 
 from sqlalchemy import select
 
-from evo_agents.hub import tables
-from evo_agents.hub.plugin_calls import CoreContext
+from evo_agents.hub.plugin.calls import CoreContext
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.crm import MANIFEST, github, intake, settings, tools
 from tests.hub.live import sql
 from tests.hub.test_tasks_plugin import (  # noqa: F401 (fixtures)
@@ -79,7 +79,9 @@ def community_run(world) -> int:
     typed = world.client.put(TYPE, json={"run_as": "owner", "daily_usd": 5}, headers=world.h["owner"])
     assert typed.status_code == 200, typed.text
 
-    from evo_agents.hub.server.task_dispatch import hand_own_task  # after the app: the server's modules load in order
+    from evo_agents.hub.server.runs.routes.task_dispatch import (
+        hand_own_task,  # after the app: the server's modules load in order
+    )
 
     async def hand():
         async with world.client.app.state.engine.begin() as conn:

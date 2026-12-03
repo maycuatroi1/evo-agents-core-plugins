@@ -18,7 +18,7 @@ if not pg.DSN:
 
 from sqlalchemy import select
 
-from evo_agents.hub.plugin_calls import CoreContext
+from evo_agents.hub.plugin.calls import CoreContext
 from evo_core_plugins.jev import client as jev_client
 from evo_core_plugins.jev import rank, settings
 from evo_core_plugins.jev import tables as jev_tables

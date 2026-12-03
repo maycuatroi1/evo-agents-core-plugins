@@ -17,10 +17,10 @@ if not pg.DSN:
 
 from sqlalchemy import func, select
 
-from evo_agents.hub import browser_post_client as cli
-from evo_agents.hub import tables
-from evo_agents.hub.browser_post import PROFILES
+from evo_agents.hub.browser.post import client as cli
+from evo_agents.hub.browser.post.core import PROFILES
 from evo_agents.hub.client import HubError
+from evo_agents.hub.tables import core as tables
 from evo_core_plugins.marketing import server, store
 from evo_core_plugins.marketing import tables as marketing_tables
 from plugin_tests.test_marketing_plugin import (  # noqa: F401 (fixtures)
@@ -42,7 +42,7 @@ from tests.hub.test_tasks_plugin import members  # noqa: F401 (fixtures)
 PNG = b"\x89PNG fake"
 
 # A copy of FakePage of evo-agents' tests/hub/test_marketing_browser.py, which tests the script of the browser adapter
-# that stays in evo-agents (evo_agents.hub.browser_post): it plays a local site, so no test starts a browser.
+# that stays in evo-agents (evo_agents.hub.browser.post): it plays a local site, so no test starts a browser.
 
 
 class FakePage:
