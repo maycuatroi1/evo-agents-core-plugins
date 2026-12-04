@@ -152,7 +152,9 @@ def test_okr_manifest_asks_for_no_permission_and_contributes_the_tree():
     found = manifest()
     contributes = found["contributes"]
     assert (found["id"], found["version"], found["permissions"]) == ("okr", "1.2.0", [])
-    assert [(p["name"], p["entry"], p["area"]) for p in contributes["pages"]] == [("tree", "pages/tree.html", "business")]
+    assert [(p["name"], p["entry"], p["area"]) for p in contributes["pages"]] == [
+        ("tree", "pages/tree.html", "business")
+    ]
     assert [t["name"] for t in contributes["mcp_tools"]] == ["tree", "item", "link", "unlink"]
     assert [t["name"] for t in contributes["tables"]] == list(okr_tables.NAMES)
     assert {c["name"] for c in contributes["cli"]} == {"tree", "show", "add", "set", "link", "unlink", "import"}
