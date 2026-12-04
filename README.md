@@ -93,8 +93,13 @@ versions.
 | 2.12.0 | 1.8 | the same |
 | 2.12.1 | 1.8 | the same |
 | 2.13.0 | 1.8 | the same |
+| 2.14.0 | 1.8 | the same |
 
 ### Releases
+
+- **2.14.0**: okr 1.2.0 puts its page OKR in the Business cycle of a project's menu (`area: business`), beside the
+  signals, problems, opportunities, goals and deliverables it ties together, instead of the apps. A hub that does not
+  know the key keeps it in the apps. No migration.
 
 - **2.13.0**: telegram 1.8.0 keeps the status lines of a linked bot's gateway out of the hub: a project's config
   `bot_status_patterns` (regular expressions, a dot across lines) names them, and a linked bot's message whose whole
