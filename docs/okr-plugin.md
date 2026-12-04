@@ -187,7 +187,7 @@ refusal answers `refused: ...` as an error.
 
 ## Page
 
-The page **OKR** (`/p/<project>/x/okr/tree`) shows the tree with nodes that open and close, each with a progress bar and
+The page **OKR** (`/p/<project>/x/okr/tree`), in the Business cycle of the project's menu, shows the tree with nodes that open and close, each with a progress bar and
 its figure, a key result's goal state, the tasks done, late and blocked, and a deliverable's links; then the gaps. It
 filters by business line and by status, in English and Vietnamese, and reads the plugin's own route through the bridge
 evo-plugin/1.

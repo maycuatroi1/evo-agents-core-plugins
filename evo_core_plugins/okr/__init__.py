@@ -34,6 +34,7 @@ PAGES = {
         "icon": "workflow",
         "description": "The strategy as a tree, how far each part has come, its goals and its gaps",
         "entry": "pages/tree.html",
+        "area": "business",
     },
 }
 
@@ -83,7 +84,7 @@ def _tools() -> list[dict]:
 def _manifest() -> dict:
     return {
         "id": "okr",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "publisher": "evo-agents",
         "tier": "core",
         "name": "OKR",
