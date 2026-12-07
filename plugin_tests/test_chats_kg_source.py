@@ -12,8 +12,8 @@ build and hold what a build in memory of the worker's corpus gives (``evo_agents
 of unchanged chats, by the hub or in memory, gives the same content hash. On the graph the worker built: a member with
 a grant on the project in no chat sees none of it, one who joined after the agent of the other project left sees what
 was said since and not the thread it went into, one taken out of the chat loses it at the next read with no build, and
-the edge from what a message mentions shows only to who reads the message; the snapshot the api reads it from
-(``evo_agents.hub.kg.serve.snapshots.SnapshotCoordinator``) gives a reader in no chat none of its messages and a
+the edge from what a message mentions shows only to who reads the message; the build file the api reads it from
+(``evo_agents.hub.kg.serve.coordinator.FileCoordinator``) gives a reader in no chat none of its messages and a
 member those of their chats.
 
 Projects alpha and beta enable the plugin and grant it chats:read. Chat one (Kiwi rollout) is alice's with dave and the
@@ -41,8 +41,9 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
 from evo_agents.hub.kg.build.build import worker_project
-from evo_agents.hub.kg.serve import snapshots as kg_snapshots
+from evo_agents.hub.kg.serve import coordinator as kg_coordinator
 from evo_agents.hub.kg.sources import plugins as kg_sources
+from evo_agents.hub.kg.store.files import GraphFiles
 from evo_agents.hub.kg.store.rows import GraphStore
 from evo_agents.hub.plugin import calls as plugin_calls
 from evo_agents.hub.server.chats.models.access import LabelProject
@@ -419,7 +420,14 @@ def test_chats_in_the_built_graph_show_only_to_who_reads_each_chat_now(hub):
     assert call_tool(hub, "kg_node", {"id": m3}, member="carol").json()["isError"]  # carol's grant stops at public
 
 
-def test_chats_the_snapshot_coordinator_shows_a_chat_only_to_a_reader_in_it(hub):
+def file_coordinator(hub, engine, tmp_path) -> kg_coordinator.FileCoordinator:
+    files = GraphFiles(tmp_path / "kg-files")
+    return kg_coordinator.FileCoordinator(
+        engine, files=files, packer=kg_coordinator.PackProcess(hub.db.dsn, tmp_path / "cache", files.root)
+    )
+
+
+def test_chats_the_file_coordinator_shows_a_chat_only_to_a_reader_in_it(hub, tmp_path):
     said = converse(hub)
     run_jobs(hub.db, hub.s3, hub.worker_dir)
     built = builds(hub)[0]
@@ -429,18 +437,18 @@ def test_chats_the_snapshot_coordinator_shows_a_chat_only_to_a_reader_in_it(hub)
 
     async def read() -> tuple:
         engine = make_engine(hub.db)
-        coordinator = kg_snapshots.SnapshotCoordinator(engine)
+        coordinator = file_coordinator(hub, engine, tmp_path)
         try:
             held = await coordinator.get(project_id(hub))
             readers = (frozenset(), frozenset({one}), frozenset({one, beta}), frozenset({one, two, beta}))
-            views = [await coordinator.view(project_id(hub), reader) for reader in readers]
+            views = [held.view(reader) for reader in readers]
             return held, readers, views
         finally:
             await coordinator.close()
             await engine.dispose()
 
     held, readers, views = asyncio.run(read())
-    assert held.build_id == built["id"] and held.snapshot.content_hash == built["content_hash"]
+    assert held.build_id == built["id"] and held.content_hash == built["content_hash"]
     items = (m1, m2, m3, kiwi, room)
     # the audiences of erin (no chat), bob (chat one, joined after the agent of beta left), and members of chat one,
     # then of both chats, who hold a grant on beta: as the hub computes them for each read (kg_audience)
@@ -451,7 +459,7 @@ def test_chats_the_snapshot_coordinator_shows_a_chat_only_to_a_reader_in_it(hub)
         assert all(view.degree(n) == 0 for n in items if n not in seen), reader
 
     def searched_by(audience: frozenset[str], text: str) -> set[str]:
-        results, _ = SnapshotSearch(held.snapshot, INTERNAL, audience).search(text, limit=25)
+        results, _ = SnapshotSearch(held.file, INTERNAL, audience).search(text, limit=25)
         return {n["id"] for n in results}
 
     assert not searched_by(frozenset(), "kiwi rollout") & set(items)  # a reader in no chat
@@ -494,7 +502,7 @@ def two_rooms(hub) -> SimpleNamespace:
     return SimpleNamespace(bobs=bobs, erins=erins, mb=message(mb), me=message(me))
 
 
-def test_chats_a_node_two_chats_reveal_shows_to_a_member_of_either_with_only_his_chats_edges(hub):
+def test_chats_a_node_two_chats_reveal_shows_to_a_member_of_either_with_only_his_chats_edges(hub, tmp_path):
     """Criteria a1 and a7 of plan kg-sound-fast-optimal: the graph node of the source (``source:plugin.chats``) is
     revealed by each of the two chats, and its edge to a message only by the chat of that message. The label
     keeps one guard for each chat, so a member of one still reads the node, as he did not when the audiences of its
@@ -526,14 +534,15 @@ def test_chats_a_node_two_chats_reveal_shows_to_a_member_of_either_with_only_his
         assert not neighbours(hub, RUNBOOK, reader) & {said.mb, said.me}, reader
         assert shared not in searched(hub, "plugin.chats", reader), reader
 
-    # and so does the snapshot the coordinator holds, for the audiences of the hub's reads
+    # and so does the build file the coordinator holds, for the audiences of the hub's reads
     async def read() -> list:
         engine = make_engine(hub.db)
-        coordinator = kg_snapshots.SnapshotCoordinator(engine)
+        coordinator = file_coordinator(hub, engine, tmp_path)
         try:
+            held = await coordinator.get(project_id(hub))
             audiences = (rooms["bob"], rooms["erin"])
             readers = (frozenset({audiences[0]}), frozenset({audiences[1]}), frozenset())
-            return [await coordinator.view(project_id(hub), reader) for reader in readers]
+            return [held.view(reader) for reader in readers]
         finally:
             await coordinator.close()
             await engine.dispose()

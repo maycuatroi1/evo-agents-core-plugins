@@ -94,8 +94,12 @@ versions.
 | 2.12.1 | 1.8 | the same |
 | 2.13.0 | 1.8 | the same |
 | 2.14.0 | 1.8 | the same |
+| 2.14.1 | 1.8 | the same |
 
 ### Releases
+
+- **2.14.1**: the chats KG test reads the api's build file (`FileCoordinator`) instead of the removed snapshot
+  coordinator, so the suite imports against evo-agents main again. No change to the plugins.
 
 - **2.14.0**: okr 1.2.0 puts its page OKR in the Business cycle of a project's menu (`area: business`), beside the
   signals, problems, opportunities, goals and deliverables it ties together, instead of the apps. A hub that does not
