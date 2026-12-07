@@ -95,8 +95,12 @@ versions.
 | 2.13.0 | 1.8 | the same |
 | 2.14.0 | 1.8 | the same |
 | 2.14.1 | 1.8 | the same |
+| 2.14.2 | 1.8 | the same |
 
 ### Releases
+
+- **2.14.2**: evo-agents.lock follows evo-agents to ba5cf4a1d, the first main that serves the KG from build files; 2.14.1's
+  tests, which read them, could not import at the older lock, so 2.14.1 was never published. No change to the plugins.
 
 - **2.14.1**: the chats KG test reads the api's build file (`FileCoordinator`) instead of the removed snapshot
   coordinator, so the suite imports against evo-agents main again. No change to the plugins.
