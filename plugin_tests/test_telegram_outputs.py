@@ -96,7 +96,7 @@ def test_a_runs_files_stay_on_the_hub_and_reach_no_chat(client, hub, hub_db, bot
     assert deliver(client, blobs=blobs)["failed"] == 0
     assert bot.fake.media() == [], "a notice that only reports goes to no channel"
     assert [payload["text"] for payload in bot.fake.sent()][1:] == [], "no message besides the link's"
-    assert telegram_deliveries(hub_db) == []
+    assert [row for row in telegram_deliveries(hub_db) if row[0] != "digest"] == []
     for name in ("settings.png", "report.md", "browser.png", "after.png"):
         assert name not in str(bot.fake.calls)
 

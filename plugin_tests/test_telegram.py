@@ -125,6 +125,12 @@ def unrestricted(db, clearance: dict | None = None) -> None:
     sql(db, update(sinks).values(clearance=cleared).where(sinks.c.kind == "hub"))
 
 
+def sent_at_once(db, *kinds: str) -> None:
+    project = select(tables.projects.c.id).where(tables.projects.c.name == PROJECT).scalar_subquery()
+    tiers = {"telegram": {kind: "now" for kind in kinds}}
+    sql(db, insert(tables.project_notification_defaults).values(project_id=project, channel_tiers=tiers))
+
+
 def web(client, db, login: str) -> dict:
     """The headers of a new web session of ``login``, as the web sends a write: its cookie and its CSRF header."""
     token, _ = live.web_session(db, login)
@@ -560,6 +566,7 @@ def test_a_restricted_project_gets_its_name_the_kind_and_the_link_only(client, h
 
 def test_a_tier_2_proposal_takes_accept_reject_and_defer_from_telegram(review, bot):  # noqa: F811
     client, worker, db = review.client, review.worker, review.db
+    sent_at_once(db, "proposal")
     unrestricted(db)
     linked(client, web(client, db, OWNER))
     run_id = held_review(review)
@@ -733,20 +740,23 @@ def test_a_hub_sink_above_customer_without_a_level_or_missing_gets_the_project_a
         assert message["reply_markup"] == {"inline_keyboard": [[{"text": "Open on the hub", "url": url}]]}
 
 
-def test_a_decision_answered_before_its_message_goes_out_sends_nothing_it_asked(client, hub, hub_db, bot):
+def test_a_decision_answered_before_its_message_goes_out_is_not_sent_to_the_chat(client, hub, hub_db, bot):
+    sent_at_once(hub_db, "decision")
     linked(client, hub["owner_web"])
     worker, run = started(client, hub)
+    sent_before = len(bot.fake.sent())
     made = asked(client, worker, run["id"])
     answered_decision(client, hub["owner"], made["id"], option="postgres")
-    assert deliver(client)["failed"] == 0
-    message = bot.fake.sent()[-1]
-    url = f"https://hub.test/inbox?decision={made['id']}"
-    assert message["text"] == f"<b>{PROJECT}</b>: Decision #{made['id']} no longer waits for your answer.\n\n{url}"
-    assert message["reply_markup"] == {"inline_keyboard": [[{"text": "Open on the hub", "url": url}]]}
+    assert deliver(client)["failed"] == 1
+    assert len(bot.fake.sent()) == sent_before
+    assert telegram_deliveries(hub_db) == [
+        ("failed", 1, None, "the decision or proposal was closed before its message went out")
+    ]
 
 
-def test_a_proposal_answered_before_its_message_goes_out_never_sends_its_summary(review, bot):  # noqa: F811
+def test_a_proposal_answered_before_its_message_goes_out_is_not_sent_to_the_chat(review, bot):  # noqa: F811
     client, worker, db, headers = review.client, review.worker, review.db, review.headers
+    sent_at_once(db, "proposal")
     unrestricted(db)
     linked(client, web(client, db, OWNER))
     run_id = held_review(review)
@@ -755,12 +765,10 @@ def test_a_proposal_answered_before_its_message_goes_out_never_sends_its_summary
     for state in ("verifying", "done"):
         assert report(client, worker, run_id, state).status_code == 200
     answered_proposal(client, headers["owner"], made["id"], "reject")
-    assert deliver(client)["failed"] == 0
-    (message,) = [payload for payload in bot.fake.sent() if f"Proposal #{made['id']}" in payload["text"]]
-    url = f"https://hub.test/inbox?proposal={made['id']}"
-    assert message["text"] == f"<b>{PROJECT}</b>: Proposal #{made['id']} no longer waits for your answer.\n\n{url}"
+    assert deliver(client)["failed"] == 1
+    assert not [payload for payload in bot.fake.sent() if "Proposal #" in payload["text"]]
     for word in ("sessions", "sleep", "wait.py", "nine times", "A wait helper"):
-        assert word not in message["text"]
+        assert not [payload for payload in bot.fake.sent() if word in payload["text"]]
 
 
 def test_a_member_whose_grant_went_gets_nothing_of_that_project_on_telegram(client, hub, hub_db, bot):

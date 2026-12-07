@@ -144,7 +144,7 @@ def _manifest() -> dict:
     }
 
 
-API = (1, 9)  # the version of the core plugin API the plugin is written for
+API = (1, 11)  # the version of the core plugin API the plugin is written for
 
 
 def manifest() -> dict:
