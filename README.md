@@ -96,8 +96,12 @@ versions.
 | 2.14.0 | 1.8 | the same |
 | 2.14.1 | 1.8 | the same |
 | 2.14.2 | 1.8 | the same |
+| 2.14.3 | 1.11 | `ba5cf4a1dc4b6cd2b5eebc3ccbb81241ec11f7d2` (pull request #990) |
 
 ### Releases
+
+- **2.14.3**: every plugin asks for core plugin API 1.11, which evo-agents main serves, and the version file the 2.14.2
+  commit emptied is restored, so 2.14.1 and 2.14.2 were never published. No other change to the plugins.
 
 - **2.14.2**: evo-agents.lock follows evo-agents to ba5cf4a1d, the first main that serves the KG from build files; 2.14.1's
   tests, which read them, could not import at the older lock, so 2.14.1 was never published. No change to the plugins.
