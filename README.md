@@ -100,6 +100,8 @@ versions.
 
 ### Releases
 
+- **2.14.4**: Telegram's channel carries its logo (`icon`, a data URI of an SVG), which members' notification settings show
+  beside its title on hubs from evo-agents 726ee5be; older hubs ignore the key.
 - **2.14.3**: every plugin asks for core plugin API 1.11, which evo-agents main serves, and the version file the 2.14.2
   commit emptied is restored, so 2.14.1 and 2.14.2 were never published. No other change to the plugins.
 

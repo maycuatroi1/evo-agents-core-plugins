@@ -23,9 +23,18 @@ The entry point names ``manifest``, which asks for the version of the API the pl
 another leaves the plugin out with that reason, and the build of its image fails.
 """
 
+import base64
+
 from evo_agents.hub.server import core_plugin_api as hub
 
 API = (1, 11)  # the version of the API of core plugins this plugin is written for
+LOGO_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#26A5E4"/>'
+    '<path fill="#fff" d="M5.43 11.87l11.57-4.46c.54-.2 1.01.13.83.94l-1.97 9.28c-.15.66-.54.82-1.09.51l-3-2.21-1.45 '
+    '1.4c-.16.16-.3.29-.61.29l.21-3.05 5.56-5.02c.24-.21-.05-.33-.38-.12l-6.87 4.33-2.96-.92c-.64-.2-.66-.64.14-.97z"/>'
+    "</svg>"
+)
+ICON = "data:image/svg+xml;base64," + base64.b64encode(LOGO_SVG.encode()).decode()
 SERVER = "evo_core_plugins.telegram.server"
 BRIDGE = "evo_core_plugins.telegram.bridge"
 
@@ -59,7 +68,7 @@ MANIFEST = {
     "permissions": ["chats:read", "chats:write"],
     "config": CONFIG,
     "contributes": {
-        "channels": [{"name": "telegram", "title": "Telegram", "python": f"{SERVER}:TelegramChannel"}],
+        "channels": [{"name": "telegram", "title": "Telegram", "icon": ICON, "python": f"{SERVER}:TelegramChannel"}],
         "routes": [
             {"name": "me", "title": "A member's link", "python": f"{SERVER}:me_router", "prefix": ""},
             {"name": "webhook", "title": "Telegram's webhook", "python": f"{SERVER}:webhook_router", "prefix": ""},
