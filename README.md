@@ -6,6 +6,7 @@ and built on its API of core plugins alone (`evo_agents.hub.server.core_plugin_a
 | Plugin | Package | What it does |
 |---|---|---|
 | `telegram` | `evo_core_plugins.telegram` | The hub's Telegram channel: a member links a private chat from the web, gets decisions, proposals and notices there, with the files of a run and of a question as photos or documents, and answers them with buttons or replies; and, in a project that enables it, the bridge of a Telegram group to a group chat of the hub, both ways ([docs/telegram-plugin.md](docs/telegram-plugin.md)) |
+| `evo-pet` | `evo_core_plugins.evo_pet` | The hub's evo-pet channel: a member links their own evo-pet relay, gets decisions and notices as evo-pet/1 notes and answers them from the pet through a signed webhook; and the bridge of a group chat, or their own direct chat, to a chat of the pet, both ways ([docs/evo-pet-plugin.md](docs/evo-pet-plugin.md)) |
 | `chats` | `evo_core_plugins.chats` | The messages of the hub's group chats in each project's knowledge graph, for who is in each chat |
 | `pm` | `evo_core_plugins.pm` | The daily report of a project's delivery, read from the hub's tasks, srs, plans, runs and decisions, sent as a digest with escalations of old blockers ([docs/pm-plugin.md](docs/pm-plugin.md)) |
 | `crm` | `evo_core_plugins.crm` | The people who found a project themselves, as contacts with a stage (lead, invited, activated, retained) pushed to Signal ([docs/crm-plugin.md](docs/crm-plugin.md)) |
@@ -97,9 +98,16 @@ versions.
 | 2.14.1 | 1.8 | the same |
 | 2.14.2 | 1.8 | the same |
 | 2.14.3 | 1.11 | `ba5cf4a1dc4b6cd2b5eebc3ccbb81241ec11f7d2` (pull request #990) |
+| 2.15.0 | 1.11, and 1.12 for evo-pet | `c4c3e5aaed473315d181292d05003656a66a8d22` (API 1.12: direct chats bridge) |
 
 ### Releases
 
+- **2.15.0**: the new core plugin evo-pet 1.0.0 (`docs/evo-pet-plugin.md`), a channel of kind `evo-pet`. A member links
+  their own evo-pet relay with a code from a web session. Decisions become `decide` notes and notices `do` or `fyi`,
+  under the labels and clearance telegram keeps. Answers come back on an HMAC-signed webhook with `answered_via`
+  `evo-pet`, and the note of a decision that settles elsewhere is closed under its key. Group chats, and the
+  caller's own direct chat, bridge both ways. evo-agents.lock follows evo-agents to c4c3e5aa (API 1.12). evo-pet asks
+  for 1.12 on top of 1.11; the other plugins, telegram included, are unchanged.
 - **2.14.4**: Telegram's channel carries its logo (`icon`, a data URI of an SVG), which members' notification settings show
   beside its title on hubs from evo-agents 726ee5be; older hubs ignore the key.
 - **2.14.3**: every plugin asks for core plugin API 1.11, which evo-agents main serves, and the version file the 2.14.2

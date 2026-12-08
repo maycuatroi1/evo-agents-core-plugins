@@ -26,7 +26,9 @@ OWN_VERSIONS = {
     "editorial": "1.2.1",
     "telegram": "1.8.0",
     "okr": "1.2.0",
+    "evo_pet": "1.0.0",
 }  # a plugin added after evo-ak, or changed since, keeps its own manifest version, which its tests pin
+IDS = {"evo_pet": "evo-pet"}
 MANIFEST_VERSION = "1.1.0"  # up from evo-ak's 1.0.0, so the hub's store records a new version of the image's plugins
 
 
@@ -48,10 +50,11 @@ def test_the_hub_loads_each_plugin_once_from_this_distribution():
     ids = [plugin.manifest.id for plugin in core.core_plugins()]
     for name, plugin in found.items():
         assert plugin.value == f"evo_core_plugins.{name}:manifest"
-        assert plugin.manifest.id == name and ids.count(name) == 1
+        plugin_id = IDS.get(name, name)
+        assert plugin.manifest.id == plugin_id and ids.count(plugin_id) == 1
         assert plugin.manifest.publisher == "evo-agents" and plugin.manifest.tier == "core"
         assert plugin.manifest.version == OWN_VERSIONS.get(name, MANIFEST_VERSION)
-        assert plugin_calls.core_registry().manifest(name) == plugin.manifest
+        assert plugin_calls.core_registry().manifest(plugin_id) == plugin.manifest
 
 
 def test_what_another_distribution_declares_under_the_same_name_is_left_out():
