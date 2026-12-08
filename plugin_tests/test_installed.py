@@ -1,7 +1,7 @@
 """The plugins the hub loads in these tests are this checkout's, as the hub's image loads them: one core plugin per
 entry point of this distribution, with the id, publisher and entry point name they had in evo-ak, version 1.1.0 of
-their manifests, every contribution's Python in evo_core_plugins, and the version of the API they ask for the one the
-evo-agents installed serves (the compat job's comparison). A plugin that asks for another version is left out with
+their manifests, every contribution's Python in evo_core_plugins, and the highest version of the API they ask for the
+one the evo-agents installed serves (the compat job's comparison). A plugin that asks for another version is left out with
 the reason. No database."""
 
 from __future__ import annotations
@@ -87,9 +87,11 @@ def test_the_channel_of_kind_telegram_is_this_plugins():
 
 
 def test_the_plugins_ask_for_the_api_this_evo_agents_serves():
-    assert command.versions() == {name: hub.API_VERSION for name in PLUGINS}
-    for name in PLUGINS:
-        assert importlib.import_module(f"evo_core_plugins.{name}").API == hub.API_VERSION
+    found = command.versions()
+    assert set(found) == set(PLUGINS) and max(found.values()) == hub.API_VERSION
+    for name, (major, minor) in found.items():
+        assert major == hub.API_VERSION[0] and minor <= hub.API_VERSION[1]
+        assert importlib.import_module(f"evo_core_plugins.{name}").API == (major, minor)
     printed = subprocess.run(
         [sys.executable, "-m", "evo_core_plugins", "api"], capture_output=True, text=True, check=True
     ).stdout
@@ -114,15 +116,19 @@ def test_a_plugin_written_for_another_api_version_is_left_out_with_the_reason(na
     )
 
 
-def test_the_command_refuses_plugins_that_ask_for_different_versions(tmp_path, capsys):
-    apis = [(1, 1), *[(1, 2)] * (len(PLUGINS) - 1)]
+def test_the_command_prints_the_highest_minor_and_refuses_plugins_that_ask_for_different_majors(tmp_path, capsys):
+    apis = [(1, 3), (1, 12), *[(1, 11)] * (len(PLUGINS) - 2)]
     for name, api in zip(PLUGINS, apis, strict=True):
         (tmp_path / name).mkdir()
         (tmp_path / name / "__init__.py").write_text(f"API = {api!r}\n", encoding="utf-8")
     assert command.versions(tmp_path) == dict(zip(PLUGINS, apis, strict=True))
+    assert command.main(["api"], tmp_path) == 0
+    assert capsys.readouterr().out == "1.12\n"
+    apis[0] = (2, 0)
+    (tmp_path / PLUGINS[0] / "__init__.py").write_text("API = (2, 0)\n", encoding="utf-8")
     assert command.main(["api"], tmp_path) == 1
     listed = ", ".join(f"{name} {major}.{minor}" for name, (major, minor) in zip(PLUGINS, apis, strict=True))
-    assert f"different versions of the API: {listed}" in capsys.readouterr().err
+    assert f"different majors of the API: {listed}" in capsys.readouterr().err
     assert command.main([]) == 2
     (tmp_path / "chats" / "__init__.py").write_text('API = "1.1"\n', encoding="utf-8")
     with pytest.raises(ValueError, match="not \\(major, minor\\)"):

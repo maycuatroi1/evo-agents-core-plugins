@@ -4,8 +4,8 @@
 
 The hub's image installs this distribution with ``--no-deps`` from the line ``deploy/hub/core-plugins.txt`` of
 evo-agents pins: it declares no dependency and uses only what the image of the hub already holds. Each plugin asks for
-the version of the API it is written for in its ``manifest``; ``python -m evo_core_plugins api`` prints that version,
-which every plugin of one release shares.
+the version of the API it is written for in its ``manifest``, all of one major; ``python -m evo_core_plugins api``
+prints the highest, which a hub must serve to load them all.
 
 Nothing here imports another plugin's package: ``PLUGINS`` names them for the checks and the command alone.
 """

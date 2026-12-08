@@ -60,10 +60,11 @@ a copy of evo-agents' `tests/plugins/test_core_plugin_imports.py` as API 1.3 has
 `plugins-own-package`). Neither the plugins nor their tests hold raw SQL (`plugin_tests/test_no_raw_sql.py`).
 
 Each plugin's entry point names `manifest()`, which calls `hub.require(*API)` with the version of the API the plugin
-is written for. A hub serves exactly one `major.minor`: a hub that serves another leaves the plugin out with the reason
-(`core plugin not loaded`), and the `check` its Dockerfile runs fails the build. Every plugin of one release asks for
-the same version, which `python -m evo_core_plugins api` prints; `python -m evo_agents.hub.server.core_plugin_api
-version` prints the one a checkout of evo-agents serves. `docs/plugins.md` of evo-agents has the rules and the table of
+is written for. A hub serves one `major.minor` and loads a plugin that asks for that major at that minor or an earlier
+one: a hub that serves another major, or an earlier minor, leaves the plugin out with the reason (`core plugin not
+loaded`), and the `check` its Dockerfile runs fails the build. Every plugin of one release asks for the same major;
+`python -m evo_core_plugins api` prints the highest version they ask for, which the hub must serve, and
+`python -m evo_agents.hub.server.core_plugin_api version` prints the one a checkout of evo-agents serves. `docs/plugins.md` of evo-agents has the rules and the table of
 versions.
 
 | This distribution | API it asks for | evo-agents commit that serves it |
@@ -98,7 +99,7 @@ versions.
 | 2.14.1 | 1.8 | the same |
 | 2.14.2 | 1.8 | the same |
 | 2.14.3 | 1.11 | `ba5cf4a1dc4b6cd2b5eebc3ccbb81241ec11f7d2` (pull request #990) |
-| 2.15.0 | 1.11, and 1.12 for evo-pet | `c4c3e5aaed473315d181292d05003656a66a8d22` (API 1.12: direct chats bridge) |
+| 2.15.0 | 1.12 (evo-pet; the others 1.11) | `c4c3e5aaed473315d181292d05003656a66a8d22` (API 1.12: direct chats bridge) |
 
 ### Releases
 
@@ -107,7 +108,8 @@ versions.
   under the labels and clearance telegram keeps. Answers come back on an HMAC-signed webhook with `answered_via`
   `evo-pet`, and the note of a decision that settles elsewhere is closed under its key. Group chats, and the
   caller's own direct chat, bridge both ways. evo-agents.lock follows evo-agents to c4c3e5aa (API 1.12). evo-pet asks
-  for 1.12 on top of 1.11; the other plugins, telegram included, are unchanged.
+  for 1.12; the other plugins, telegram included, keep 1.11, which a hub serving 1.12 loads.
+  `python -m evo_core_plugins api` prints the highest version the plugins ask for and fails only on different majors.
 - **2.14.4**: Telegram's channel carries its logo (`icon`, a data URI of an SVG), which members' notification settings show
   beside its title on hubs from evo-agents 726ee5be; older hubs ignore the key.
 - **2.14.3**: every plugin asks for core plugin API 1.11, which evo-agents main serves, and the version file the 2.14.2
@@ -270,9 +272,9 @@ versions.
 
 1. A pull request of evo-agents changes the API and its version. Its CI fails where the pinned release asks for the
    old one.
-2. A pull request here moves `API` of every plugin to the new version, uses what changed, and sets `evo-agents.lock` to
-   the head commit of that evo-agents pull request, so CI runs against it. evo-agents merges with merge commits, so the
-   commit stays in main's history.
+2. A pull request here moves `API` of every plugin to the new major, or of the plugins that use a new minor to it, uses
+   what changed, and sets `evo-agents.lock` to the head commit of that evo-agents pull request, so CI runs against it.
+   evo-agents merges with merge commits, so the commit stays in main's history.
 3. Merge, bump `evo_core_plugins.__version__`, tag `v<version>`: the release publishes it.
 4. The evo-agents pull request pins the new release with its hash; its CI turns green.
 

@@ -6,9 +6,7 @@ import base64
 
 from evo_agents.hub.server import core_plugin_api as hub
 
-API = (1, 11)
-# Direct chats bridge from API 1.12 on; API stays the release-wide version python -m evo_core_plugins api checks.
-DIRECT_CHATS_API = (1, 12)
+API = (1, 12)  # the version of the core plugin API the plugin is written for: direct chats bridge from 1.12
 LOGO_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#7C5CFA"/>'
     '<circle cx="8.5" cy="11" r="1.6" fill="#fff"/><circle cx="15.5" cy="11" r="1.6" fill="#fff"/>'
@@ -49,5 +47,4 @@ MANIFEST = {
 
 def manifest() -> dict:
     hub.require(*API)
-    hub.require(*DIRECT_CHATS_API)
     return MANIFEST

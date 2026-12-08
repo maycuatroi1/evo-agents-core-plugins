@@ -619,11 +619,12 @@ def test_jev_optional_a_feature_that_is_off_refuses_its_own_call_before_anything
     untouched(fake, hub_db)
 
 
-def test_jev_optional_every_plugin_of_the_distribution_requires_the_same_api():
+def test_jev_optional_every_plugin_of_the_distribution_requires_an_api_this_hub_serves():
     import importlib
 
     versions = {name: importlib.import_module(f"evo_core_plugins.{name}").API for name in PLUGINS}
-    assert "jev" in versions and set(versions.values()) == {hub_api.API_VERSION}
+    major, minor = hub_api.API_VERSION
+    assert "jev" in versions and all(found[0] == major and found[1] <= minor for found in versions.values())
     assert versions["jev"] == (1, 11)
 
 
