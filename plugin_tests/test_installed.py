@@ -22,7 +22,7 @@ from evo_core_plugins import __main__ as command
 from plugin_tests import conftest
 
 OWN_VERSIONS = {
-    "jev": "1.4.0",
+    "jev": "1.4.1",
     "editorial": "1.2.1",
     "telegram": "1.8.0",
     "okr": "1.2.0",

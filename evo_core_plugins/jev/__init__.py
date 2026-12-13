@@ -80,7 +80,7 @@ def _tools() -> list[dict]:
 def _manifest() -> dict:
     return {
         "id": "jev",
-        "version": "1.4.0",
+        "version": "1.4.1",
         "publisher": "evo-agents",
         "tier": "core",
         "name": "Jev",

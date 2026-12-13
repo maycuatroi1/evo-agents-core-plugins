@@ -100,9 +100,13 @@ versions.
 | 2.14.2 | 1.8 | the same |
 | 2.14.3 | 1.11 | `ba5cf4a1dc4b6cd2b5eebc3ccbb81241ec11f7d2` (pull request #990) |
 | 2.15.0 | 1.12 (evo-pet; the others 1.11) | `c4c3e5aaed473315d181292d05003656a66a8d22` (API 1.12: direct chats bridge) |
+| 2.15.1 | 1.12 (evo-pet; the others 1.11) | the same |
 
 ### Releases
 
+- **2.15.1**: Jev 1.4.1. The Jev page sends its query limits as strings, which the web bridge requires, so the
+  page renders again. The Jev manifest declares `config.required` (`api_key`, `model`), so a hub hides or flags Jev
+  until both are set.
 - **2.15.0**: the new core plugin evo-pet 1.0.0 (`docs/evo-pet-plugin.md`), a channel of kind `evo-pet`. A member links
   their own evo-pet relay with a code from a web session. Decisions become `decide` notes and notices `do` or `fyi`,
   under the labels and clearance telegram keeps. Answers come back on an HMAC-signed webhook with `answered_via`
