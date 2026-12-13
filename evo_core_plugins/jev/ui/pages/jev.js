@@ -149,7 +149,7 @@
     page.fill(root, el("p", { class: "evo-muted", text: t("sub") }));
     root.setAttribute("data-testid", "jev-page");
     root.setAttribute("aria-busy", "true");
-    return Promise.all([page.call("status"), page.call("usage"), page.call("acts", { query: { limit: 20 } }), page.call("matches", { query: { limit: 20 } })]).then(
+    return Promise.all([page.call("status"), page.call("usage"), page.call("acts", { query: { limit: "20" } }), page.call("matches", { query: { limit: "20" } })]).then(
       function (found) {
         page.fill(root, [el("p", { class: "evo-muted", text: t("sub") }), statusSection(found[0]), costSection(found[1]), featureSection(found[0]), actSection(found[2]), matchSection(found[3])]);
         root.removeAttribute("aria-busy");

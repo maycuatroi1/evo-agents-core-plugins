@@ -97,6 +97,7 @@ CONFIG = {
             "default": "off",
         },
     },
+    "required": ["api_key", "model"],
 }
 
 
