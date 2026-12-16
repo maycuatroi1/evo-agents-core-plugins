@@ -103,10 +103,13 @@ versions.
 | 2.15.0 | 1.12 (evo-pet; the others 1.11) | `c4c3e5aaed473315d181292d05003656a66a8d22` (API 1.12: direct chats bridge) |
 | 2.15.1 | 1.12 (evo-pet; the others 1.11) | the same |
 | 2.16.0 | 1.12 (evo-pet and ops; the others 1.11) | the same |
-| 2.16.1 | 1.12 (evo-pet and ops; the others 1.11) | the same |
+| 2.16.1 | 1.12 (evo-pet and ops; the others 1.11) | the same (not published) |
+| 2.16.2 | 1.12 (evo-pet and ops; the others 1.11) | the same |
 
 ### Releases
 
+- **2.16.2**: 2.16.1 as it was meant, published: the release of 2.16.1 stopped at `test_installed`, which
+  still pinned ops 1.0.0, so 2.16.1 is not on PyPI.
 - **2.16.1**: ops 1.0.1. An alert that Alertmanager resolves after a person or the agent resolved its incident
   stops firing on that incident: it no longer shows as firing on a closed ticket, and it reopens nothing. The other
   plugins are unchanged, with no migration.
