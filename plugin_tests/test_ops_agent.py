@@ -92,7 +92,7 @@ def mcp(client, headers, name: str, arguments: dict | None = None) -> tuple:
 def test_ops_manifest_contributes_its_webhook_job_agent_type_tools_and_commands():
     found = manifest()
     contributes = found["contributes"]
-    assert (found["id"], found["version"], found["publisher"], found["tier"]) == ("ops", "1.0.0", "evo-agents", "core")
+    assert (found["id"], found["version"], found["publisher"], found["tier"]) == ("ops", "1.0.1", "evo-agents", "core")
     assert found["permissions"] == [] and API == (1, 12)
     routes = {route["name"]: route for route in contributes["routes"]}
     assert set(routes) == {"ops", "hooks"} and routes["hooks"]["prefix"] == "" and "prefix" not in routes["ops"]

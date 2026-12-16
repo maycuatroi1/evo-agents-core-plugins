@@ -45,7 +45,8 @@ An incident's key is site, alertname, service and instance; the level is left ou
 escalates the same ticket. A firing alert opens the incident of its key or updates it, keeping each fingerprint with
 its status, level, start, end and summary. The incident's level is the highest of its firing alerts, and it resolves
 when none of them fires. The same key firing again within 30 minutes of the incident resolving reopens it; later, it
-opens a new one.
+opens a new one. An alert that resolves after a person or the agent resolved its incident stops firing on that
+incident and reopens nothing.
 
 | Field | What it holds |
 | --- | --- |

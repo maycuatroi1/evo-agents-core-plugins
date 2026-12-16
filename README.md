@@ -103,9 +103,13 @@ versions.
 | 2.15.0 | 1.12 (evo-pet; the others 1.11) | `c4c3e5aaed473315d181292d05003656a66a8d22` (API 1.12: direct chats bridge) |
 | 2.15.1 | 1.12 (evo-pet; the others 1.11) | the same |
 | 2.16.0 | 1.12 (evo-pet and ops; the others 1.11) | the same |
+| 2.16.1 | 1.12 (evo-pet and ops; the others 1.11) | the same |
 
 ### Releases
 
+- **2.16.1**: ops 1.0.1. An alert that Alertmanager resolves after a person or the agent resolved its incident
+  stops firing on that incident: it no longer shows as firing on a closed ticket, and it reopens nothing. The other
+  plugins are unchanged, with no migration.
 - **2.16.0**: the new core plugin ops 1.0.0 (`docs/ops-plugin.md`). The alerts a site's Alertmanager posts to
   `POST /v1/hooks/ops/<project>/alertmanager/<site>`, with a bearer token per site derived from the x-secret
   `webhook_secret`, become incidents `OPS-<n>` with a timeline in the plugin's own tables (chain `ops_0001`, version
