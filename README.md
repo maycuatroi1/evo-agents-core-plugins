@@ -14,6 +14,7 @@ and built on its API of core plugins alone (`evo_agents.hub.server.core_plugin_a
 | `editorial` | `evo_core_plugins.editorial` | The posts of a blog through the stages and gates its config lists, the writer and judge agents that move them between a person's answers, their review rounds with the reviewers' draft comments, and the notebook of the reviewer's feedback with its probes and markdown export ([docs/editorial-plugin.md](docs/editorial-plugin.md)) |
 | `okr` | `evo_core_plugins.okr` | A project's strategy as a tree of business lines, objectives, key results and deliverables, linked to the hub's tasks, use cases, plans and goals, with how far each part has come computed on read and the gaps, the import of a source's items by ref, and the page OKR ([docs/okr-plugin.md](docs/okr-plugin.md)) |
 | `jev` | `evo_core_plugins.jev` | Decisions put to Jev, TypeSafe's System One model, through a pinned and budgeted egress sink: the tools `jev__decide` and `jev__usage`, a ledger of cost and acts, the page Jev and `evo-agents hub jev`; every feature is off until a project turns it on ([docs/jev-plugin.md](docs/jev-plugin.md)) |
+| `ops` | `evo_core_plugins.ops` | The alerts a site's Alertmanager posts to a public webhook as incidents `OPS-<n>` with a timeline, a job that watches each site's Watchdog and URLs, notices to the project's admins, mail to the operators through Mailgun, and the on-call agent type `oncall` that takes new critical incidents ([docs/ops-plugin.md](docs/ops-plugin.md)) |
 
 Each left evo-ak unchanged for its users: the same id, publisher (`evo-agents`) and entry point name, the same routes,
 MCP tool names, pages, commands (`evo-agents hub pm|crm|marketing`), variables (`EVO_HUB_TELEGRAM_*`) and knowledge
@@ -101,9 +102,18 @@ versions.
 | 2.14.3 | 1.11 | `ba5cf4a1dc4b6cd2b5eebc3ccbb81241ec11f7d2` (pull request #990) |
 | 2.15.0 | 1.12 (evo-pet; the others 1.11) | `c4c3e5aaed473315d181292d05003656a66a8d22` (API 1.12: direct chats bridge) |
 | 2.15.1 | 1.12 (evo-pet; the others 1.11) | the same |
+| 2.16.0 | 1.12 (evo-pet and ops; the others 1.11) | the same |
 
 ### Releases
 
+- **2.16.0**: the new core plugin ops 1.0.0 (`docs/ops-plugin.md`). The alerts a site's Alertmanager posts to
+  `POST /v1/hooks/ops/<project>/alertmanager/<site>`, with a bearer token per site derived from the x-secret
+  `webhook_secret`, become incidents `OPS-<n>` with a timeline in the plugin's own tables (chain `ops_0001`, version
+  table `alembic_version_ops`). The job `watch` opens one for a site whose Watchdog went silent and for a URL that
+  fails twice in a row, and reminds critical incidents nobody acknowledged. The project's admins get the notices
+  `ops_incident` and `ops_needs_human`, the site's operators a mail through Mailgun, and a new critical incident goes
+  once to the agent type `oncall`. ops asks for API 1.12, which evo-agents.lock (c4c3e5aa) serves. The other plugins
+  are unchanged, with no migration of theirs.
 - **2.15.1**: Jev 1.4.1. The Jev page sends its query limits as strings, which the web bridge requires, so the
   page renders again. The Jev manifest declares `config.required` (`api_key`, `model`), so a hub hides or flags Jev
   until both are set.
