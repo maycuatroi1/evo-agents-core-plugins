@@ -27,7 +27,7 @@ OWN_VERSIONS = {
     "telegram": "1.8.0",
     "okr": "1.2.0",
     "evo_pet": "1.0.0",
-    "ops": "1.0.0",
+    "ops": "1.0.1",
 }  # a plugin added after evo-ak, or changed since, keeps its own manifest version, which its tests pin
 IDS = {"evo_pet": "evo-pet"}
 MANIFEST_VERSION = "1.1.0"  # up from evo-ak's 1.0.0, so the hub's store records a new version of the image's plugins
