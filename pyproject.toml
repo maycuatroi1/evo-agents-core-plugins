@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "evo-agents-core-plugins"
 dynamic = ["version"]
-description = "The first-party core plugins of the evo-agents hub: Telegram, the chat history in the knowledge graph, crm, pm, marketing, editorial, okr, jev (TypeSafe's Jev) and evo-pet"
+description = "The first-party core plugins of the evo-agents hub: Telegram, the chat history in the knowledge graph, crm, pm, marketing, editorial, okr, jev (TypeSafe's Jev), evo-pet and ops"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "maycuatroi" }]
-keywords = ["agents", "evo-agents", "hub", "plugins", "telegram", "crm", "pm", "marketing", "editorial", "okr", "jev", "evo-pet"]
+keywords = ["agents", "evo-agents", "hub", "plugins", "telegram", "crm", "pm", "marketing", "editorial", "okr", "jev", "evo-pet", "ops"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3 :: Only",
@@ -37,6 +37,7 @@ editorial = "evo_core_plugins.editorial:manifest"
 okr = "evo_core_plugins.okr:manifest"
 jev = "evo_core_plugins.jev:manifest"
 evo_pet = "evo_core_plugins.evo_pet:manifest"
+ops = "evo_core_plugins.ops:manifest"
 
 [tool.setuptools.dynamic]
 version = { attr = "evo_core_plugins.__version__" }
@@ -98,4 +99,5 @@ modules = [
     "evo_core_plugins.okr",
     "evo_core_plugins.jev",
     "evo_core_plugins.evo_pet",
+    "evo_core_plugins.ops",
 ]

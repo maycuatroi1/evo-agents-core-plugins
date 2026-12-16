@@ -1,0 +1,43 @@
+/* What the page Ops adds to the hub's UI kit 1 and common.css: the filters, the checkboxes and the facts of an
+   incident, each from the kit's own tokens so the theme follows. */
+.ops-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.ops-filters label {
+  display: flex;
+  min-width: 10rem;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.ops-filters label.ops-check,
+.ops-check {
+  display: flex;
+  min-height: 44px;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ops-check input {
+  width: 18px;
+  height: 18px;
+}
+.ops-facts {
+  display: grid;
+  grid-template-columns: minmax(6rem, max-content) 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+.ops-facts dd {
+  margin: 0;
+}
+@media (max-width: 480px) {
+  .ops-facts {
+    grid-template-columns: 1fr;
+  }
+  .ops-facts dd {
+    margin-bottom: var(--space-2);
+  }
+}

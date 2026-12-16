@@ -27,6 +27,7 @@ OWN_VERSIONS = {
     "telegram": "1.8.0",
     "okr": "1.2.0",
     "evo_pet": "1.0.0",
+    "ops": "1.0.0",
 }  # a plugin added after evo-ak, or changed since, keeps its own manifest version, which its tests pin
 IDS = {"evo_pet": "evo-pet"}
 MANIFEST_VERSION = "1.1.0"  # up from evo-ak's 1.0.0, so the hub's store records a new version of the image's plugins
@@ -82,7 +83,7 @@ def test_the_channel_of_kind_telegram_is_this_plugins():
     assert notifications.channel_class("telegram") is TelegramChannel
     assert hub.plugin("evo_core_plugins.telegram.server").id == "telegram"
     assert hub.plugin("evo_core_plugins.chats.kg").id == "chats"
-    for name in ("pm", "crm", "marketing", "okr", "jev"):
+    for name in ("pm", "crm", "marketing", "okr", "jev", "ops"):
         assert hub.plugin(f"evo_core_plugins.{name}.server").id == name
 
 

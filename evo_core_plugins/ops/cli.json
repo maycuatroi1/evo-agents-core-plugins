@@ -1,0 +1,331 @@
+[
+  {
+    "name": "incidents",
+    "help": "the project's incidents not resolved, newest first; --all for the resolved too",
+    "project": true,
+    "http": {
+      "method": "GET",
+      "path": "incidents"
+    },
+    "args": [
+      {
+        "name": "site",
+        "type": "string",
+        "in": "query",
+        "metavar": "SITE",
+        "help": "one site's incidents"
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "in": "query",
+        "choices": [
+          "open",
+          "acknowledged",
+          "mitigated",
+          "resolved"
+        ],
+        "help": "only incidents in this state"
+      },
+      {
+        "name": "all",
+        "type": "boolean",
+        "in": "query",
+        "help": "resolved incidents too"
+      }
+    ],
+    "output": {
+      "render": "text",
+      "json": "array",
+      "keys": [
+        "ref",
+        "site",
+        "alertname",
+        "service",
+        "instance",
+        "severity",
+        "state",
+        "summary",
+        "opened_at",
+        "updated_at",
+        "resolved_at",
+        "acknowledged_at",
+        "acknowledged_by",
+        "agent_runs"
+      ],
+      "schema": "OpsIncidentSummary"
+    }
+  },
+  {
+    "name": "show",
+    "help": "one incident with its alerts and its timeline",
+    "project": true,
+    "http": {
+      "method": "GET",
+      "path": "incidents/{ref}"
+    },
+    "args": [
+      {
+        "name": "ref",
+        "type": "string",
+        "in": "path",
+        "positional": true,
+        "required": true,
+        "metavar": "REF",
+        "help": "the incident, OPS-<n>"
+      }
+    ],
+    "output": {
+      "render": "text",
+      "json": "object",
+      "keys": [
+        "ref",
+        "site",
+        "alertname",
+        "service",
+        "instance",
+        "severity",
+        "state",
+        "summary",
+        "opened_at",
+        "updated_at",
+        "resolved_at",
+        "acknowledged_at",
+        "acknowledged_by",
+        "agent_runs",
+        "alerts",
+        "timeline",
+        "link"
+      ],
+      "schema": "OpsIncident"
+    }
+  },
+  {
+    "name": "ack",
+    "help": "acknowledge an open incident, which stops its reminders (writer)",
+    "project": true,
+    "http": {
+      "method": "POST",
+      "path": "incidents/{ref}/ack"
+    },
+    "args": [
+      {
+        "name": "ref",
+        "type": "string",
+        "in": "path",
+        "positional": true,
+        "required": true,
+        "metavar": "REF",
+        "help": "the incident, OPS-<n>"
+      },
+      {
+        "name": "body",
+        "flag": "--note",
+        "type": "string",
+        "in": "body",
+        "metavar": "TEXT",
+        "help": "a note to keep with it"
+      }
+    ],
+    "output": {
+      "render": "text",
+      "json": "object",
+      "keys": [
+        "ref",
+        "site",
+        "alertname",
+        "service",
+        "instance",
+        "severity",
+        "state",
+        "summary",
+        "opened_at",
+        "updated_at",
+        "resolved_at",
+        "acknowledged_at",
+        "acknowledged_by",
+        "agent_runs",
+        "alerts",
+        "timeline",
+        "link"
+      ],
+      "schema": "OpsIncident"
+    }
+  },
+  {
+    "name": "note",
+    "help": "add a note to an incident's timeline, and move it to a state (writer)",
+    "project": true,
+    "http": {
+      "method": "POST",
+      "path": "incidents/{ref}/notes"
+    },
+    "args": [
+      {
+        "name": "ref",
+        "type": "string",
+        "in": "path",
+        "positional": true,
+        "required": true,
+        "metavar": "REF",
+        "help": "the incident, OPS-<n>"
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "in": "body",
+        "positional": true,
+        "required": true,
+        "metavar": "TEXT",
+        "help": "what was done or found"
+      },
+      {
+        "name": "state",
+        "type": "string",
+        "in": "body",
+        "choices": [
+          "acknowledged",
+          "mitigated",
+          "resolved"
+        ],
+        "help": "the state the note moves the incident to"
+      },
+      {
+        "name": "needs_human",
+        "type": "boolean",
+        "in": "body",
+        "help": "tell the project's admins the incident needs a person"
+      }
+    ],
+    "output": {
+      "render": "text",
+      "json": "object",
+      "keys": [
+        "ref",
+        "site",
+        "alertname",
+        "service",
+        "instance",
+        "severity",
+        "state",
+        "summary",
+        "opened_at",
+        "updated_at",
+        "resolved_at",
+        "acknowledged_at",
+        "acknowledged_by",
+        "agent_runs",
+        "alerts",
+        "timeline",
+        "link"
+      ],
+      "schema": "OpsIncident"
+    }
+  },
+  {
+    "name": "resolve",
+    "help": "resolve an incident by hand (writer)",
+    "project": true,
+    "http": {
+      "method": "POST",
+      "path": "incidents/{ref}/resolve"
+    },
+    "args": [
+      {
+        "name": "ref",
+        "type": "string",
+        "in": "path",
+        "positional": true,
+        "required": true,
+        "metavar": "REF",
+        "help": "the incident, OPS-<n>"
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "in": "body",
+        "positional": true,
+        "metavar": "TEXT",
+        "help": "what resolved it"
+      }
+    ],
+    "output": {
+      "render": "text",
+      "json": "object",
+      "keys": [
+        "ref",
+        "site",
+        "alertname",
+        "service",
+        "instance",
+        "severity",
+        "state",
+        "summary",
+        "opened_at",
+        "updated_at",
+        "resolved_at",
+        "acknowledged_at",
+        "acknowledged_by",
+        "agent_runs",
+        "alerts",
+        "timeline",
+        "link"
+      ],
+      "schema": "OpsIncident"
+    }
+  },
+  {
+    "name": "sites",
+    "help": "each site: the age of its last Watchdog, its probes and its open incidents",
+    "project": true,
+    "http": {
+      "method": "GET",
+      "path": "sites"
+    },
+    "output": {
+      "render": "text",
+      "json": "array",
+      "keys": [
+        "code",
+        "title",
+        "heartbeat_at",
+        "heartbeat_age_seconds",
+        "heartbeat_minutes",
+        "silent",
+        "probes",
+        "open_incidents"
+      ],
+      "schema": "OpsSite"
+    }
+  },
+  {
+    "name": "site-token",
+    "help": "the bearer token a site's Alertmanager sends to the webhook, and its URL (admin)",
+    "project": true,
+    "http": {
+      "method": "GET",
+      "path": "sites/{site}/token"
+    },
+    "args": [
+      {
+        "name": "site",
+        "type": "string",
+        "in": "path",
+        "positional": true,
+        "required": true,
+        "metavar": "SITE",
+        "help": "the site's code"
+      }
+    ],
+    "output": {
+      "render": "text",
+      "json": "object",
+      "keys": [
+        "site",
+        "token",
+        "url"
+      ],
+      "schema": "OpsSiteToken"
+    }
+  }
+]
