@@ -309,9 +309,20 @@ async def _fire(
     return row.id
 
 
+async def _settle(conn: AsyncConnection, project_id: int, site: str, alert: Alert, now: datetime) -> None:
+    firing = (
+        select(a.c.id)
+        .join(i, i.c.id == a.c.incident_id)
+        .where(*_key(project_id, site, alert), a.c.fingerprint == alert.fingerprint, a.c.status == FIRING)
+    )
+    values = {"status": RESOLVED, "ends_at": alert.ends_at, "updated_at": now}
+    await conn.execute(update(a).where(a.c.id.in_(firing.scalar_subquery())).values(**values))
+
+
 async def _clear(conn: AsyncConnection, project_id: int, site: str, alert: Alert, now: datetime, actor: str, changes):
     row = await _active(conn, _key(project_id, site, alert))
     if row is None:
+        await _settle(conn, project_id, site, alert, now)
         return None
     await _upsert_alert(conn, row.id, alert, now)
     left = await firing_severity(conn, row.id)

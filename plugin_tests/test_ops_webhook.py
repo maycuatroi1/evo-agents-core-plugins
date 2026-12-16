@@ -234,6 +234,19 @@ def test_ops_the_incident_resolves_once_none_of_its_alerts_fires(client, ops, hu
     assert late == {"accepted": 1, "incidents": []}
 
 
+def test_ops_an_alert_resolved_after_its_incident_was_closed_stops_firing_and_reopens_nothing(client, ops, hub_db):
+    accepted(post(client, notification(alert(fingerprint="a"))))
+    i, a = ops_tables.incidents, ops_tables.alerts
+    with live.engine(hub_db).begin() as conn:
+        conn.execute(update(i).values(state="resolved", resolved_at=func.now()))
+    late = accepted(post(client, notification(alert(status="resolved", fingerprint="a"), status="resolved")))
+    assert late == {"accepted": 1, "incidents": []}
+    with live.engine(hub_db).connect() as conn:
+        assert conn.execute(select(a.c.status)).all() == [("resolved",)]
+    assert [row[6] for row in incident_rows(hub_db)] == ["resolved"]
+    assert timeline(hub_db, 1)[-1] == "opened"
+
+
 def test_ops_firing_again_within_30_minutes_reopens_and_later_opens_a_new_incident(client, ops, hub_db):
     accepted(post(client, notification(alert())))
     accepted(post(client, notification(alert(status="resolved"), status="resolved")))

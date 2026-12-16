@@ -77,7 +77,7 @@ def _manifest() -> dict:
 
     return {
         "id": "ops",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "publisher": "evo-agents",
         "tier": "core",
         "name": "Ops",
