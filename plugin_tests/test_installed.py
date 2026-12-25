@@ -1,8 +1,8 @@
 """The plugins the hub loads in these tests are this checkout's, as the hub's image loads them: one core plugin per
 entry point of this distribution, with the id, publisher and entry point name they had in evo-ak, version 1.1.0 of
-their manifests, every contribution's Python in evo_core_plugins, and the highest version of the API they ask for the
-one the evo-agents installed serves (the compat job's comparison). A plugin that asks for another version is left out with
-the reason. No database."""
+their manifests, every contribution's Python in evo_core_plugins, and every plugin's required API served by the
+installed evo-agents (same major, minor <= served, matching hub.require). A plugin that asks for another version is
+left out with the reason. No database."""
 
 from __future__ import annotations
 
@@ -89,14 +89,14 @@ def test_the_channel_of_kind_telegram_is_this_plugins():
 
 def test_the_plugins_ask_for_the_api_this_evo_agents_serves():
     found = command.versions()
-    assert set(found) == set(PLUGINS) and max(found.values()) == hub.API_VERSION
+    assert set(found) == set(PLUGINS)
     for name, (major, minor) in found.items():
         assert major == hub.API_VERSION[0] and minor <= hub.API_VERSION[1]
         assert importlib.import_module(f"evo_core_plugins.{name}").API == (major, minor)
     printed = subprocess.run(
         [sys.executable, "-m", "evo_core_plugins", "api"], capture_output=True, text=True, check=True
     ).stdout
-    assert printed == ".".join(map(str, hub.API_VERSION)) + "\n"
+    assert printed == ".".join(map(str, max(found.values()))) + "\n"
 
 
 @pytest.mark.parametrize("name", PLUGINS)
