@@ -299,7 +299,7 @@ versions.
 3. Merge, bump `evo_core_plugins.__version__`, tag `v<version>`: the release publishes it.
 4. The evo-agents pull request pins the new release with its hash; its CI turns green.
 
-The nightly `compat` job tells early when main serves a version these plugins do not ask for.
+The nightly `compat` job tells early when main no longer satisfies the API version these plugins ask for or breaks their tests.
 
 ## Development
 
@@ -335,8 +335,9 @@ checkout's plugins, and `plugin_tests/test_installed.py` checks that they do.
 
 - `ci.yml`, on pull requests and main: `make check`, and `make test` against a Postgres service, with evo-agents at the
   lock.
-- `compat.yml`, every night and by hand: the same tests against evo-agents' main, after comparing the API main serves
-  with the one the plugins ask for. A failure opens an issue labelled `compat`, or comments on the open one.
+- `compat.yml`, every night and by hand: the same tests against evo-agents' main, after checking that main serves the
+  same major API at or above the highest minor the plugins ask for (matching `hub.require`). A failure opens an issue
+  labelled `compat`, or comments on the open one.
 - `release.yml`, on a tag `v<version>` that matches `evo_core_plugins.__version__`: `ci.yml`, then the wheel and sdist,
   published to PyPI by trusted publishing in the environment `pypi` (a reviewer approves it). The run's summary holds
   the line to pin in evo-agents, with the wheel's sha256.

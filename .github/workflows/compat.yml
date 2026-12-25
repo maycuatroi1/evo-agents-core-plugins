@@ -1,10 +1,10 @@
 name: compat
 
-# The plugins against evo-agents' main, every night and by hand: whether main still serves the version of the API of
-# core plugins they ask for (python -m evo_agents.hub.server.core_plugin_api version against python -m
-# evo_core_plugins api), then every test, as ci.yml runs them against the lock. A failure opens an issue labelled
-# compat, or comments on the one still open, with the commit of main and the run; nothing else changes. Main moving to
-# another version of the API is expected (docs: README.md, A change of the API): the fix is a release that asks for it.
+# The plugins against evo-agents' main, every night and by hand: whether main serves a core plugin API compatible with
+# what the plugins ask for (same major, minor >= required, matching hub.require), then every test, as ci.yml runs them
+# against the lock. A failure opens an issue labelled compat, or comments on the one still open, with the commit of
+# main and the run; nothing else changes. Main moving to a new major or dropping compatibility is expected (docs:
+# README.md, A change of the API): the fix is a release that follows it.
 on:
   schedule:
     - cron: "37 2 * * *"
@@ -44,7 +44,7 @@ jobs:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v10.2.0
       - run: make setup EVO_AGENTS_REF=main
-      - name: The API main serves is the one the plugins ask for
+      - name: The API main serves satisfies what the plugins ask for
         id: api
         run: |
           echo "main=$(git -C .evo-agents rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -52,7 +52,11 @@ jobs:
           required=$(.venv/bin/python -m evo_core_plugins api)
           echo "served=$served" >> "$GITHUB_OUTPUT"
           echo "required=$required" >> "$GITHUB_OUTPUT"
-          if [ "$served" != "$required" ]; then
+          served_major=${served%%.*}
+          served_minor=${served#*.}
+          required_major=${required%%.*}
+          required_minor=${required#*.}
+          if [ "$served_major" != "$required_major" ] || [ "$served_minor" -lt "$required_minor" ]; then
             echo "::error::evo-agents main serves core plugin API $served; the plugins ask for $required"
             exit 1
           fi
